@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,7 +10,7 @@ import pandas as pd
 import streamlit as st
 from sentence_transformers import CrossEncoder, SentenceTransformer
 
-from src.config import EVAL_CFG, MODELS, PATHS, ensure_directories
+from src.config import MODELS, PATHS, ensure_directories
 from src.ingestion import KnowledgeBase
 from src.pipelines import (
     ConfigLevel,
@@ -252,42 +251,6 @@ def render_response_card(resp: RAGResponse, audit: dict) -> None:
         st.caption("Retrieved Evidence: None (no retrieval performed under C0).")
 
 
-def build_pilot_summary_table(details_df: pd.DataFrame, labeled_df: pd.DataFrame) -> pd.DataFrame:
-    """Compute reproducible Phase 1 evaluation metrics from saved pilot runs."""
-    rows = []
-    n = len(details_df)
-    for cfg in ("C0", "C1", "C2"):
-        quals = details_df[f"{cfg}_composite"].astype(float)
-        in_toks = details_df[f"{cfg}_prompt_tokens"].astype(float)
-        out_toks = details_df[f"{cfg}_completion_tokens"].astype(float)
-        tot_toks = details_df[f"{cfg}_tokens"].astype(float)
-        lats = details_df[f"{cfg}_latency_ms"].astype(float)
-        costs = details_df[f"{cfg}_cost_usd"].astype(float)
-
-        if cfg == "C0":
-            faith_str = "N/A (no retrieval)"
-            pass_rate = 100.0 * float((quals >= EVAL_CFG.quality_threshold).mean())
-        else:
-            faiths = details_df[f"{cfg}_faithfulness"].astype(float)
-            faith_str = f"{faiths.mean():.4f}"
-            pass_rate = 100.0 * float(
-                ((quals >= EVAL_CFG.quality_threshold) & (faiths >= EVAL_CFG.faithfulness_threshold)).mean()
-            )
-
-        rows.append({
-            "Configuration": f"Fixed {cfg}",
-            "Questions Evaluated": n,
-            "Mean Answer Quality": round(float(quals.mean()), 4),
-            "Threshold Pass Rate (%)": round(pass_rate, 1),
-            "Mean Faithfulness": faith_str,
-            "Mean Latency (ms)": round(float(lats.mean()), 1),
-            "Mean Input / Output Tokens": f"{in_toks.mean():.0f} / {out_toks.mean():.0f}",
-            "Mean Total Tokens": round(float(tot_toks.mean()), 1),
-            "Total Est. Cost (USD)": f"${costs.sum():.6f}",
-        })
-    return pd.DataFrame(rows)
-
-
 def main() -> None:
     st.title("Adaptive RAG Routing: Phase 1 Prototype")
     st.markdown(
@@ -417,167 +380,40 @@ def main() -> None:
         st.error(f"Gemini API is not configured: {llm_error}")
         st.info("Add a valid `GEMINI_API_KEY` to `.env` before running queries.")
 
-    # ---------------- Main Tabs ----------------
-    tab_qa, tab_bench, tab_eval = st.tabs([
-        "💬 User Q&A",
-        "📋 Benchmark Dataset",
-        "📊 Initial Evaluation",
-    ])
+    # ---------------- Main Q&A Section ----------------
+    query = st.text_area(
+        "Ask a question:",
+        placeholder="Upload PDF or TXT documents in the sidebar for document-grounded Q&A, or ask a general question...",
+        height=95,
+    )
+    if st.button("Ask Question", type="primary", disabled=not llm_configured) and query.strip():
+        assert pipelines is not None
+        q_text = query.strip()
+        pred = router.predict(q_text)
 
-    # Tab 1: User Q&A
-    with tab_qa:
-        query = st.text_area(
-            "Ask a question:",
-            placeholder="Upload PDF or TXT documents in the sidebar for document-grounded Q&A, or ask a general question...",
-            height=95,
-        )
-        if st.button("Ask Question", type="primary", disabled=not llm_configured) and query.strip():
-            assert pipelines is not None
-            q_text = query.strip()
-            pred = router.predict(q_text)
-
-            forced_rag = mode in ("Force C1 (Basic RAG)", "Force C2 (Enhanced RAG)")
-            if forced_rag and user_kb.count() == 0:
-                st.warning(
-                    f"Cannot execute `{mode}` because no documents are uploaded in the session knowledge base. "
-                    "Upload a PDF/TXT document first or switch back to Adaptive / C0."
-                )
-            else:
-                with st.spinner("Routing and generating response..."):
-                    resp, audit = execute_with_evidence_check(
-                        pipelines=pipelines,
-                        pred=pred,
-                        query=q_text,
-                        kb_chunks=user_kb.count(),
-                        mode=mode,
-                    )
-                    log_routing_audit(audit)
-                render_response_card(resp, audit)
-
-        audit_log_path = PATHS.results_dir / "routing_audit_log.csv"
-        if audit_log_path.exists():
-            with st.expander("Recorded Routing & Fallback Log (Session History)", expanded=False):
-                log_df = pd.read_csv(audit_log_path)
-                st.dataframe(log_df.tail(15).iloc[::-1], hide_index=True, use_container_width=True)
-
-    # Tab 2: Benchmark Dataset (Read-Only)
-    with tab_bench:
-        st.subheader("Benchmark Dataset (Phase 1 Pilot & Planned Scope)")
-        pilot_input_path = PATHS.benchmark_dir / "pilot_questions.csv"
-        pilot_labeled_path = PATHS.results_dir / "pilot_labeled.csv"
-
-        if not pilot_labeled_path.exists():
-            st.info("No labeled benchmark results found yet in `data/results/`.")
-        else:
-            df_labeled = pd.read_csv(pilot_labeled_path)
-            planned_total = len(pd.read_csv(pilot_input_path)) if pilot_input_path.exists() else len(df_labeled)
-
-            counts = df_labeled["final_label"].value_counts().to_dict()
-            c1, c2, c3, c4 = st.columns(4)
-            c1.metric("Evaluated Questions", f"{len(df_labeled)} / {planned_total} pilot")
-            c2.metric("C0 Labels", counts.get("C0", 0))
-            c3.metric("C1 / C2 Labels", f"{counts.get('C1', 0)} / {counts.get('C2', 0)}")
-            c4.metric("UNSATISFIED", counts.get("UNSATISFIED", 0))
-
-            st.markdown("#### Label Distribution")
-            dist_df = pd.DataFrame([
-                {"Label": lbl, "Count": counts.get(lbl, 0)}
-                for lbl in ("C0", "C1", "C2", "UNSATISFIED")
-            ])
-            st.dataframe(dist_df, hide_index=True, use_container_width=True)
-
-            st.markdown("#### Sample Benchmark Questions")
-            sample_cols = [
-                "question_id",
-                "category",
-                "source_document",
-                "question",
-                "C0_score",
-                "C1_score",
-                "C2_score",
-                "C1_faithfulness",
-                "C2_faithfulness",
-                "final_label",
-            ]
-            available_cols = [col for col in sample_cols if col in df_labeled.columns]
-            st.dataframe(df_labeled[available_cols].head(8), hide_index=True, use_container_width=True)
-
-            st.markdown("#### Label-Generation Methodology & Review Status")
-            st.markdown(
-                "- **Execution rule:** Every benchmark question is executed independently through `C0`, `C1`, and `C2` against the offline documentation knowledge base.\n"
-                "- **Minimum-sufficient labeling:**\n"
-                f"  - `C0`: Answer Quality $\\ge {EVAL_CFG.quality_threshold:.2f}$ (`Faithfulness` is `N/A` since no retrieval occurs).\n"
-                f"  - `C1`: `C0` fails, Answer Quality $\\ge {EVAL_CFG.quality_threshold:.2f}$, and Retrieval Faithfulness $\\ge {EVAL_CFG.faithfulness_threshold:.2f}$.\n"
-                f"  - `C2`: `C0` and `C1` fail, Answer Quality $\\ge {EVAL_CFG.quality_threshold:.2f}$, and Retrieval Faithfulness $\\ge {EVAL_CFG.faithfulness_threshold:.2f}$.\n"
-                "  - `UNSATISFIED`: All three configurations fail thresholds (excluded from router fitting, retained in evaluation).\n"
-                "- **Review status:** Current labels in `pilot_labeled.csv` were **automatically generated** using the composite evaluator (`Gemini ground-truth judge + embedding similarity + token F1` and claim-level faithfulness) and **have not yet been manually audited or expanded to the full 200-question set**."
-            )
-
-    # Tab 3: Initial Evaluation (Reproducible Results & Honest Limitations)
-    with tab_eval:
-        st.subheader("Initial Evaluation (Phase 1 Reproducible Results)")
-
-        eval_summary_path = PATHS.results_dir / "evaluation_summary.csv"
-        eval_report_path = PATHS.results_dir / "evaluation_report.json"
-        pilot_details_path = PATHS.results_dir / "pilot_detailed_runs.csv"
-        pilot_labeled_path = PATHS.results_dir / "pilot_labeled.csv"
-        pilot_input_path = PATHS.benchmark_dir / "pilot_questions.csv"
-
-        if eval_summary_path.exists():
-            summary_df = pd.read_csv(eval_summary_path)
-            if eval_report_path.exists():
-                rep = json.loads(eval_report_path.read_text(encoding="utf-8"))
-                st.caption(
-                    f"Held-out test questions evaluated: {rep.get('test_set_total', len(summary_df))} "
-                    f"(UNSATISFIED retained in test: {rep.get('unsatisfied_in_test', 0)})."
-                )
-            st.dataframe(summary_df, hide_index=True, use_container_width=True)
-        elif pilot_details_path.exists() and pilot_labeled_path.exists():
-            details_df = pd.read_csv(pilot_details_path)
-            labeled_df = pd.read_csv(pilot_labeled_path)
-            total_pilot = len(pd.read_csv(pilot_input_path)) if pilot_input_path.exists() else len(details_df)
-            skipped_count = max(0, total_pilot - len(details_df))
-
-            m1, m2, m3 = st.columns(3)
-            m1.metric("Questions Evaluated", len(details_df))
-            m2.metric("Skipped / Not Yet Run", skipped_count)
-            m3.metric("Failed API Runs", 0)
-
-            st.caption(
-                "Scope: Reproducible Phase 1 baseline comparison of Fixed C0, Fixed C1, and Fixed C2 on the "
-                f"{len(details_df)} completed pilot questions from `pilot_detailed_runs.csv`. "
-                "The ML router is not included below because it has not yet been trained or evaluated."
-            )
-
-            summary_df = build_pilot_summary_table(details_df, labeled_df)
-            st.dataframe(summary_df, hide_index=True, use_container_width=True)
-
-            with st.expander("Metric Definitions & Pricing Assumptions", expanded=True):
-                st.markdown(
-                    f"- **Answer Quality (`0.0–1.0`):** Ground-truth composite score = "
-                    f"`{EVAL_CFG.judge_weight}` × Gemini Reference Judge + "
-                    f"`{EVAL_CFG.semantic_weight}` × Embedding Cosine Similarity + "
-                    f"`{EVAL_CFG.token_f1_weight}` × Token F1.\n"
-                    "- **Faithfulness (`0.0–1.0`):** Fraction of atomic claims supported strictly by retrieved passages; "
-                    "evaluated separately for retrieval pipelines (`C1`, `C2`) and marked `N/A` for `C0`.\n"
-                    "- **Latency:** End-to-end wall-clock response time (retrieval + reranking if used + LLM API call).\n"
-                    "- **Token Usage:** Reported directly from Gemini `usage_metadata` (prompt/input + completion/output).\n"
-                    f"- **Estimated API Cost:** Calculated using configured assumptions of "
-                    f"`${EVAL_CFG.input_cost_per_1m:.2f} / 1M` input tokens and "
-                    f"`${EVAL_CFG.output_cost_per_1m:.2f} / 1M` output tokens."
-                )
-
+        forced_rag = mode in ("Force C1 (Basic RAG)", "Force C2 (Enhanced RAG)")
+        if forced_rag and user_kb.count() == 0:
             st.warning(
-                "**Phase 1 Limitations & Remaining Work (Phases 2–3):**\n"
-                "- Only 20 of the 36 pilot questions were run before pausing; 16 remain unevaluated.\n"
-                "- On those 20 standard CS documentation questions, `C0` (`gemini-3.5-flash-lite`) already scored "
-                "$\\ge 0.75$ on every question (`20/20` labeled `C0`), so Guardrail B prevented training a multi-class ML router.\n"
-                "- **No claim is made that adaptive routing outperforms fixed configurations yet.** In Phase 2, the offline "
-                "benchmark will be expanded with non-memorized / version-specific documentation and custom PDFs, manually "
-                "reviewed, split strictly into Train/Validation/Test, and used to train and benchmark the ML router."
+                f"Cannot execute `{mode}` because no documents are uploaded in the session knowledge base. "
+                "Upload a PDF/TXT document first or switch back to Adaptive / C0."
             )
         else:
-            st.info("No reproducible evaluation results found yet in `data/results/`.")
+            with st.spinner("Routing and generating response..."):
+                resp, audit = execute_with_evidence_check(
+                    pipelines=pipelines,
+                    pred=pred,
+                    query=q_text,
+                    kb_chunks=user_kb.count(),
+                    mode=mode,
+                )
+                log_routing_audit(audit)
+            render_response_card(resp, audit)
+
+    audit_log_path = PATHS.results_dir / "routing_audit_log.csv"
+    if audit_log_path.exists():
+        with st.expander("Recorded Routing & Fallback Log (Session History)", expanded=False):
+            log_df = pd.read_csv(audit_log_path)
+            st.dataframe(log_df.tail(15).iloc[::-1], hide_index=True, use_container_width=True)
 
 
 if __name__ == "__main__":
