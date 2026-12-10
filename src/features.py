@@ -91,8 +91,25 @@ class FeatureRow:
         }
 
 
+def _compute_kb_vocab_overlap(tokens: list[str], kb: Optional[KnowledgeBase]) -> tuple[int, float]:
+    """Compute query-term presence against the active KB (dynamic) or fallback domain terms."""
+    content_tokens = [t for t in tokens if len(t) >= 3]
+    if not content_tokens:
+        return 0, 0.0
+
+    if kb is not None and kb.count() > 0 and kb.records:
+        # Build lightweight vocabulary set from the active user/benchmark KB records
+        kb_text = " ".join(rec["text"].lower() for rec in kb.records)
+        kb_vocab = set(re.findall(r"[a-z0-9_\-]+", kb_text))
+        hits = sum(1 for tok in content_tokens if tok in kb_vocab)
+        return hits, round(hits / len(content_tokens), 4)
+
+    hits = sum(1 for tok in tokens if tok in DOMAIN_TERMS)
+    return hits, round(hits / max(1, len(tokens)), 4)
+
+
 def extract_query_features(query: str, kb: Optional[KnowledgeBase] = None) -> FeatureRow:
-    """Extract lightweight lexical, structural, domain, and KB-relevance features."""
+    """Extract lightweight lexical, structural, ambiguity, and dynamic KB-relevance features."""
     q_clean = query.strip()
     q_lower = f" {q_clean.lower()} "
     tokens = re.findall(r"[a-z0-9_\-\.]+", q_clean.lower())
@@ -104,7 +121,7 @@ def extract_query_features(query: str, kb: Optional[KnowledgeBase] = None) -> Fe
 
     connector_hits = sum(1 for conn in COMPLEX_CONNECTORS if conn in q_lower)
     ambiguity_hits = sum(1 for marker in AMBIGUITY_MARKERS if marker in q_lower)
-    domain_hits = sum(1 for tok in tokens if tok in DOMAIN_TERMS)
+    domain_hits, domain_density = _compute_kb_vocab_overlap(tokens, kb)
     code_flags = len(re.findall(r"--[a-z0-9\-]+|`[^`]+`|[a-z]+_[a-z0-9_]+|[A-Z]{2,}", q_clean))
 
     top1_sim = 0.0
@@ -128,7 +145,7 @@ def extract_query_features(query: str, kb: Optional[KnowledgeBase] = None) -> Fe
         connector_count=connector_hits,
         ambiguity_marker_count=ambiguity_hits,
         domain_term_count=domain_hits,
-        domain_term_density=round(domain_hits / word_count, 4),
+        domain_term_density=domain_density,
         code_or_flag_tokens=code_flags,
         kb_top1_similarity=round(top1_sim, 4),
         kb_top3_mean_similarity=round(top3_mean, 4),
