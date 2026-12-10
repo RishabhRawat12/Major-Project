@@ -1,0 +1,5021 @@
+SET
+
+Syntax text
+
+Syntax diagram
+
+API methods
+
+SET key value [NX | XX | IFEQ ifeq-value | IFNE ifne-value |
+IFDEQ ifdeq-digest | IFDNE ifdne-digest] [GET] [EX seconds |
+PX milliseconds | EXAT unix-time-seconds |
+PXAT unix-time-milliseconds | KEEPTTL]
+
+Client:
+
+Python (redis-py)
+
+Node.js (node-redis)
+
+ioredis
+
+Java-Sync (Jedis)
+
+Lettuce-Sync
+
+Java-Async (Lettuce)
+
+Java-Reactive (Lettuce)
+
+Go (go-redis)
+
+C#-Sync (NRedisStack)
+
+C#-Async (NRedisStack)
+
+PHP (Predis)
+
+Ruby (redis-rb)
+
+Rust-Sync (redis-rs)
+
+Rust-Async (redis-rs)
+
+set
+(
+
+name
+:
+KeyT
+,
+
+value
+:
+EncodableT
+,
+
+ex
+:
+Optional[ExpiryT] = None
+,
+
+px
+:
+Optional[ExpiryT] = None
+,
+
+nx
+:
+bool = False
+,
+
+xx
+:
+bool = False
+,
+
+keepttl
+:
+bool = False
+,
+
+get
+:
+bool = False
+,
+
+exat
+:
+Optional[AbsExpiryT] = None
+,
+
+pxat
+:
+Optional[AbsExpiryT] = None
+,
+
+ifeq
+:
+Optional[Union[bytes, str]] = None
+,
+
+ifne
+:
+Optional[Union[bytes, str]] = None
+,
+
+ifdeq
+:
+Optional[str] = None
+,
+
+ifdne
+:
+Optional[str] = None
+
+) →
+ResponseT
+
+Possible errors
+
+ERR syntax error
+:
+ResponseError
+
+See
+Redis error messages
+for what each error means. Other errors, such as connection errors, aren't listed.
+
+set
+(
+
+key
+:
+RedisArgument
+,
+
+value
+:
+RedisArgument | number
+,
+
+options?
+:
+SetOptions
+
+) →
+SimpleStringReply<'OK'> | BlobStringReply | NullReply
+
+Possible errors
+
+ERR syntax error
+:
+SimpleError
+
+See
+Redis error messages
+for what each error means. Other errors, such as connection errors, aren't listed.
+
+set
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+string | Buffer | number
+,
+
+callback?
+:
+Callback<"OK">
+
+) →
+Result<"OK", Context>
+
+set
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+string | Buffer | number
+,
+
+get
+:
+"GET"
+,
+
+callback?
+:
+Callback<string | null>
+
+) →
+Result<string | null, Context>
+
+set
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+string | Buffer | number
+,
+
+nx
+:
+"NX"
+,
+
+callback?
+:
+Callback<"OK" | null>
+
+) →
+Result<"OK" | null, Context>
+
+set
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+string | Buffer | number
+,
+
+nx
+:
+"NX"
+,
+
+get
+:
+"GET"
+,
+
+callback?
+:
+Callback<string | null>
+
+) →
+Result<string | null, Context>
+
+set
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+string | Buffer | number
+,
+
+xx
+:
+"XX"
+,
+
+callback?
+:
+Callback<"OK" | null>
+
+) →
+Result<"OK" | null, Context>
+
+Possible errors
+
+ERR syntax error
+:
+ReplyError
+
+See
+Redis error messages
+for what each error means. Other errors, such as connection errors, aren't listed.
+
+set
+(
+
+key
+:
+byte[]
+,
+
+value
+:
+byte[]
+
+) →
+String
+
+// simple-string-reply OK if SET was executed correctly, or null if the SET operation was not performed because the user specified the NX or XX option but the condition was not met.
+
+set
+(
+
+key
+:
+byte[]
+,
+
+value
+:
+byte[]
+,
+
+params
+:
+SetParams
+
+// key if it already exists. EX|PX, expire time units: EX = seconds; PX = milliseconds
+
+) →
+String
+
+// simple-string-reply OK if SET was executed correctly, or null if the SET operation was not performed because the user specified the NX or XX option but the condition was not met.
+
+set
+(
+
+key
+:
+String
+,
+
+value
+:
+String
+
+) →
+String
+
+// simple-string-reply OK if SET was executed correctly, or null if the SET operation was not performed because the user specified the NX or XX option but the condition was not met.
+
+set
+(
+
+key
+:
+String
+,
+
+value
+:
+String
+,
+
+params
+:
+SetParams
+
+// key if it already exists. EX|PX, expire time units: EX = seconds; PX = milliseconds
+
+) →
+String
+
+// simple-string-reply OK if SET was executed correctly, or null if the SET operation was not performed because the user specified the NX or XX option but the condition was not met.
+
+Possible errors
+
+ERR syntax error
+:
+JedisDataException
+
+See
+Redis error messages
+for what each error means. Other errors, such as connection errors, aren't listed.
+
+set
+(
+
+key
+:
+K
+,
+// the key.
+
+value
+:
+V
+
+// the value.
+
+) →
+String
+
+// String simple-string-reply OK if SET was executed correctly.
+
+set
+(
+
+key
+:
+K
+,
+// the key.
+
+value
+:
+V
+,
+// the value.
+
+setArgs
+:
+SetArgs
+
+// the setArgs.
+
+) →
+String
+
+// String simple-string-reply OK if SET was executed correctly.
+
+Possible errors
+
+ERR syntax error
+:
+RedisCommandExecutionException
+
+See
+Redis error messages
+for what each error means. Other errors, such as connection errors, aren't listed.
+
+set
+(
+
+key
+:
+K
+,
+// the key.
+
+value
+:
+V
+
+// the value.
+
+) →
+RedisFuture<String>
+
+// String simple-string-reply OK if SET was executed correctly.
+
+set
+(
+
+key
+:
+K
+,
+// the key.
+
+value
+:
+V
+,
+// the value.
+
+setArgs
+:
+SetArgs
+
+// the setArgs.
+
+) →
+RedisFuture<String>
+
+// String simple-string-reply OK if SET was executed correctly.
+
+Possible errors
+
+ERR syntax error
+:
+RedisCommandExecutionException
+
+See
+Redis error messages
+for what each error means. Other errors, such as connection errors, aren't listed.
+
+set
+(
+
+key
+:
+K
+,
+// the key.
+
+value
+:
+V
+
+// the value.
+
+) →
+Mono<String>
+
+// String simple-string-reply OK if SET was executed correctly.
+
+set
+(
+
+key
+:
+K
+,
+// the key.
+
+value
+:
+V
+,
+// the value.
+
+setArgs
+:
+SetArgs
+
+// the setArgs.
+
+) →
+Mono<String>
+
+// String simple-string-reply OK if SET was executed correctly.
+
+Possible errors
+
+ERR syntax error
+:
+RedisCommandExecutionException
+
+See
+Redis error messages
+for what each error means. Other errors, such as connection errors, aren't listed.
+
+Set
+(
+
+ctx
+:
+context.Context
+,
+
+key
+:
+string
+,
+
+value
+:
+interface{}
+,
+
+expiration
+:
+time.Duration
+
+) →
+*StatusCmd
+
+SetArgs
+(
+
+ctx
+:
+context.Context
+,
+
+key
+:
+string
+,
+
+value
+:
+interface{}
+,
+
+a
+:
+SetArgs
+
+// Mode can be `NX`, `XX`, `IFEQ`, `IFNE`, `IFDEQ`, `IFDNE` or empty. MatchValue is used with IFEQ/IFNE; MatchDigest (a uint64 xxh3 hash) is used with IFDEQ/IFDNE.
+
+) →
+*StatusCmd
+
+SetIFEQ
+(
+
+ctx
+:
+context.Context
+,
+
+key
+:
+string
+,
+
+value
+:
+interface{}
+,
+
+matchValue
+:
+interface{}
+,
+
+expiration
+:
+time.Duration
+
+// Zero expiration means the key has no expiration time.
+
+) →
+*StatusCmd
+
+// Returns "OK" on success. Returns nil if the operation was aborted due to condition not matching.
+
+SetIFNE
+(
+
+ctx
+:
+context.Context
+,
+
+key
+:
+string
+,
+
+value
+:
+interface{}
+,
+
+matchValue
+:
+interface{}
+,
+
+expiration
+:
+time.Duration
+
+// Zero expiration means the key has no expiration time.
+
+) →
+*StatusCmd
+
+// Returns "OK" on success. Returns nil if the operation was aborted due to condition not matching.
+
+SetIFDEQ
+(
+
+ctx
+:
+context.Context
+,
+
+key
+:
+string
+,
+
+value
+:
+interface{}
+,
+
+matchDigest
+:
+uint64
+,
+// A uint64 xxh3 hash value.
+
+expiration
+:
+time.Duration
+
+// Zero expiration means the key has no expiration time.
+
+) →
+*StatusCmd
+
+// Returns "OK" on success. Returns nil if the operation was aborted due to condition not matching.
+
+SetIFDNE
+(
+
+ctx
+:
+context.Context
+,
+
+key
+:
+string
+,
+
+value
+:
+interface{}
+,
+
+matchDigest
+:
+uint64
+,
+// A uint64 xxh3 hash value.
+
+expiration
+:
+time.Duration
+
+// Zero expiration means the key has no expiration time.
+
+) →
+*StatusCmd
+
+// Returns "OK" on success. Returns nil if the operation was aborted due to condition not matching.
+
+Possible errors
+
+ERR syntax error
+:
+redis.Error
+
+See
+Redis error messages
+for what each error means. Other errors, such as connection errors, aren't listed.
+
+StringSet
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+RedisValue
+,
+
+expiry
+:
+TimeSpan?
+,
+// The expiry to set.
+
+when
+:
+When
+
+// Which condition to set the value under (defaults to always).
+
+) →
+bool
+
+// true if the keys were set, false otherwise.
+
+StringSet
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+RedisValue
+,
+
+expiry
+:
+TimeSpan?
+,
+// The expiry to set.
+
+when
+:
+When
+,
+// Which condition to set the value under (defaults to always).
+
+flags
+:
+CommandFlags
+
+// The flags to use for this operation.
+
+) →
+bool
+
+// true if the keys were set, false otherwise.
+
+StringSet
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+RedisValue
+,
+
+expiry
+:
+TimeSpan?
+,
+// The expiry to set.
+
+keepTtl
+:
+bool
+,
+
+when
+:
+When
+,
+// Which condition to set the value under (defaults to always).
+
+flags
+:
+CommandFlags
+
+// The flags to use for this operation.
+
+) →
+bool
+
+// true if the keys were set, false otherwise.
+
+StringSet
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+RedisValue
+,
+
+expiry
+:
+Expiration
+,
+// The expiry to set.
+
+when
+:
+ValueCondition
+,
+// Which condition to set the value under (defaults to always).
+
+flags
+:
+CommandFlags
+
+// The flags to use for this operation.
+
+) →
+bool
+
+// true if the keys were set, false otherwise.
+
+StringSet
+(
+
+values
+:
+KeyValuePair<RedisKey, RedisValue>[]
+,
+// The keys and values to set.
+
+when
+:
+When
+,
+// Which condition to set the value under (defaults to always).
+
+flags
+:
+CommandFlags
+
+// The flags to use for this operation.
+
+) →
+bool
+
+// true if the keys were set, false otherwise.
+
+Possible errors
+
+ERR syntax error
+:
+RedisServerException
+
+See
+Redis error messages
+for what each error means. Other errors, such as connection errors, aren't listed.
+
+StringSetAsync
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+RedisValue
+,
+
+expiry
+:
+TimeSpan?
+,
+// The expiry to set.
+
+when
+:
+When
+
+// Which condition to set the value under (defaults to always).
+
+) →
+Task<bool>
+
+// true if the keys were set, false otherwise.
+
+StringSetAsync
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+RedisValue
+,
+
+expiry
+:
+TimeSpan?
+,
+// The expiry to set.
+
+when
+:
+When
+,
+// Which condition to set the value under (defaults to always).
+
+flags
+:
+CommandFlags
+
+// The flags to use for this operation.
+
+) →
+Task<bool>
+
+// true if the keys were set, false otherwise.
+
+StringSetAsync
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+RedisValue
+,
+
+expiry
+:
+TimeSpan?
+,
+// The expiry to set.
+
+keepTtl
+:
+bool
+,
+
+when
+:
+When
+,
+// Which condition to set the value under (defaults to always).
+
+flags
+:
+CommandFlags
+
+// The flags to use for this operation.
+
+) →
+Task<bool>
+
+// true if the keys were set, false otherwise.
+
+StringSetAsync
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+RedisValue
+,
+
+expiry
+:
+Expiration
+,
+// The expiry to set.
+
+when
+:
+ValueCondition
+,
+// Which condition to set the value under (defaults to always).
+
+flags
+:
+CommandFlags
+
+// The flags to use for this operation.
+
+) →
+Task<bool>
+
+// true if the keys were set, false otherwise.
+
+StringSetAsync
+(
+
+values
+:
+KeyValuePair<RedisKey, RedisValue>[]
+,
+// The keys and values to set.
+
+when
+:
+When
+,
+// Which condition to set the value under (defaults to always).
+
+flags
+:
+CommandFlags
+
+// The flags to use for this operation.
+
+) →
+Task<bool>
+
+// true if the keys were set, false otherwise.
+
+Possible errors
+
+ERR syntax error
+:
+RedisServerException
+
+See
+Redis error messages
+for what each error means. Other errors, such as connection errors, aren't listed.
+
+set
+(
+
+$key
+:
+string
+,
+
+$value
+:
+mixed
+,
+
+$expireResolution
+:
+mixed
+,
+
+$expireTTL
+:
+mixed
+,
+
+$flag
+:
+mixed
+,
+
+$flagValue
+:
+mixed
+
+) →
+Status|null
+
+Possible errors
+
+ERR syntax error
+:
+Predis\Response\ServerException
+
+See
+Redis error messages
+for what each error means. Other errors, such as connection errors, aren't listed.
+
+set
+(
+
+key
+:
+String
+,
+
+value
+:
+String
+,
+
+ex
+:
+Integer
+,
+// Set the specified expire time, in seconds.
+
+px
+:
+Integer
+,
+// Set the specified expire time, in milliseconds.
+
+exat
+:
+Integer
+,
+// Set the specified Unix time at which the key will expire, in seconds.
+
+pxat
+:
+Integer
+,
+// Set the specified Unix time at which the key will expire, in milliseconds.
+
+nx
+:
+Boolean
+,
+// Only set the key if it does not already exist.
+
+xx
+:
+Boolean
+,
+// Only set the key if it already exists.
+
+keepttl
+:
+Boolean
+,
+// Retain the time to live associated with the key.
+
+get
+:
+Boolean
+
+// Return the old string stored at key, or nil if key did not exist.
+
+) →
+String, Boolean
+
+// "OK" or true, false if :nx => true or :xx => true
+
+Possible errors
+
+ERR syntax error
+:
+Redis::CommandError
+
+See
+Redis error messages
+for what each error means. Other errors, such as connection errors, aren't listed.
+
+set
+(
+
+key
+:
+K
+,
+
+value
+:
+V
+
+) →
+(())
+
+set_options
+(
+
+key
+:
+K
+,
+
+value
+:
+V
+,
+
+options
+:
+SetOptions
+
+) →
+(Option<String>)
+
+Possible errors
+
+ERR syntax error
+:
+ErrorKind::Server(ServerErrorKind::ResponseError)
+
+See
+Redis error messages
+for what each error means. Other errors, such as connection errors, aren't listed.
+
+set
+(
+
+key
+:
+K
+,
+
+value
+:
+V
+
+) →
+(())
+
+set_options
+(
+
+key
+:
+K
+,
+
+value
+:
+V
+,
+
+options
+:
+SetOptions
+
+) →
+(Option<String>)
+
+Possible errors
+
+ERR syntax error
+:
+ErrorKind::Server(ServerErrorKind::ResponseError)
+
+See
+Redis error messages
+for what each error means. Other errors, such as connection errors, aren't listed.
+
+Available since:
+
+Redis Open Source 1.0.0
+
+Time complexity:
+
+O(1)
+
+ACL categories:
+
+@write
+,
+
+@string
+,
+
+@slow
+,
+
+Compatibility:
+
+Redis Software and Redis Cloud compatibility
+
+Set
+key
+to hold the string
+value
+.
+If
+key
+already holds a value, it is overwritten, regardless of its type.
+Any previous time to live associated with the key is discarded on successful
+SET
+operation.
+
+Required arguments
+
+key
+
+The name of the key.
+
+value
+
+The string value to set.
+
+Optional arguments
+
+The following options modify the command's behavior. The condition options (
+NX
+,
+XX
+,
+IFEQ
+,
+IFNE
+,
+IFDEQ
+,
+IFDNE
+) are mutually exclusive, as are the expiration options (
+EX
+,
+PX
+,
+EXAT
+,
+PXAT
+,
+KEEPTTL
+).
+
+NX
+
+Only set the key if it does not already exist.
+
+XX
+
+Only set the key if it already exists.
+
+IFEQ ifeq-value
+
+Set the key's value and expiration only if its current value is equal to
+ifeq-value
+. If the key doesn't exist, it won't be created.
+
+IFNE ifne-value
+
+Set the key's value and expiration only if its current value is not equal to
+ifne-value
+. If the key doesn't exist, it will be created.
+
+IFDEQ ifdeq-digest
+
+Set the key's value and expiration only if the hash digest of its current value is equal to
+ifdeq-digest
+. If the key doesn't exist, it won't be created. See the
+Hash Digest
+section below for more information.
+
+IFDNE ifdne-digest
+
+Set the key's value and expiration only if the hash digest of its current value is not equal to
+ifdne-digest
+. If the key doesn't exist, it will be created. See the
+Hash Digest
+section below for more information.
+
+GET
+
+Return the old string stored at the key, or nil if the key did not exist. An error is returned and
+SET
+is aborted if the value stored at the key is not a string.
+
+EX seconds
+
+Set the specified expire time, in seconds (a positive integer).
+
+PX milliseconds
+
+Set the specified expire time, in milliseconds (a positive integer).
+
+EXAT unix-time-seconds
+
+Set the specified Unix time at which the key will expire, in seconds (a positive integer).
+
+PXAT unix-time-milliseconds
+
+Set the specified Unix time at which the key will expire, in milliseconds (a positive integer).
+
+KEEPTTL
+
+Retain the time to live associated with the key.
+
+Note: Since the
+SET
+command options can replace
+SETNX
+,
+SETEX
+,
+PSETEX
+,
+GETSET
+, it is possible that in future versions of Redis these commands will be deprecated and finally removed.
+
+Examples
+
+Language:
+
+>_ Redis CLI
+
+Python
+
+JavaScript (node-redis)
+
+JavaScript (ioredis)
+
+Java-Sync
+
+Java-Async
+
+Java-Reactive
+
+Go
+
+C#-Sync (SE.Redis)
+
+PHP
+
+Ruby
+
+Rust-Sync
+
+Rust-Async
+
+Foundational: Set the string value of a key using SET (creates key if needed, overwrites existing value, supports expiration options)
+
+> SET mykey "Hello"
+OK
+> GET mykey
+"Hello"
+> SET anotherkey "will expire in a minute" EX 60
+OK
+
+SET
+
+(
+
+@write
+
+,
+
+@string
+
+,
+
+@slow
+
+)
+
+Sets the string value of a key, ignoring its type. The key is created if it doesn't exist.
+
+GET
+
+(
+
+@read
+
+,
+
+@string
+
+,
+
+@fast
+
+)
+
+Returns the string value of a key.
+
+Redis CLI guide
+
+Also, check out our other client tools
+
+Redis Insight
+
+and
+
+Redis for VS Code
+.
+
+"""
+
+Code samples for data structure store quickstart pages:
+
+https://redis.io/docs/latest/develop/get-started/data-store/
+
+"""
+
+import
+
+redis
+
+r
+
+=
+
+redis
+.
+Redis
+(
+host
+=
+"localhost"
+,
+
+port
+=
+6379
+,
+
+db
+=
+0
+,
+
+decode_responses
+=
+True
+)
+
+res
+
+=
+
+r
+.
+set
+(
+"bike:1"
+,
+
+"Process 134"
+)
+
+print
+(
+res
+)
+
+# >>> True
+
+res
+
+=
+
+r
+.
+get
+(
+"bike:1"
+)
+
+print
+(
+res
+)
+
+# >>> "Process 134"
+
+SET
+
+(
+
+@write
+
+,
+
+@string
+
+,
+
+@slow
+
+)
+
+Sets the string value of a key, ignoring its type. The key is created if it doesn't exist.
+
+set
+(
+
+name
+:
+KeyT
+,
+
+value
+:
+EncodableT
+,
+
+ex
+:
+Optional[ExpiryT] = None
+,
+
+px
+:
+Optional[ExpiryT] = None
+,
+
+nx
+:
+bool = False
+,
+
+xx
+:
+bool = False
+,
+
+keepttl
+:
+bool = False
+,
+
+get
+:
+bool = False
+,
+
+exat
+:
+Optional[AbsExpiryT] = None
+,
+
+pxat
+:
+Optional[AbsExpiryT] = None
+,
+
+ifeq
+:
+Optional[Union[bytes, str]] = None
+,
+
+ifne
+:
+Optional[Union[bytes, str]] = None
+,
+
+ifdeq
+:
+Optional[str] = None
+,
+
+ifdne
+:
+Optional[str] = None
+
+)
+→
+
+ResponseT
+
+GET
+
+(
+
+@read
+
+,
+
+@string
+
+,
+
+@fast
+
+)
+
+Returns the string value of a key.
+
+get
+(
+
+name
+:
+KeyT
+
+)
+→
+
+ResponseT
+
+Python Quick-Start
+
+import
+
+{
+
+createClient
+
+}
+
+from
+
+'redis'
+;
+
+const
+
+client
+
+=
+
+createClient
+();
+
+client
+.
+on
+(
+'error'
+,
+
+err
+
+=>
+
+console
+.
+log
+(
+'Redis Client Error'
+,
+
+err
+));
+
+await
+
+client
+.
+connect
+().
+catch
+(
+console
+.
+error
+);
+
+await
+
+client
+.
+set
+(
+'bike:1'
+,
+
+'Process 134'
+);
+
+const
+
+value
+
+=
+
+await
+
+client
+.
+get
+(
+'bike:1'
+);
+
+console
+.
+log
+(
+value
+);
+
+// returns 'Process 134'
+
+await
+
+client
+.
+close
+();
+
+SET
+
+(
+
+@write
+
+,
+
+@string
+
+,
+
+@slow
+
+)
+
+Sets the string value of a key, ignoring its type. The key is created if it doesn't exist.
+
+set
+(
+
+key
+:
+RedisArgument
+,
+
+value
+:
+RedisArgument | number
+,
+
+options?
+:
+SetOptions
+
+)
+→
+
+SimpleStringReply<'OK'> | BlobStringReply | NullReply
+
+GET
+
+(
+
+@read
+
+,
+
+@string
+
+,
+
+@fast
+
+)
+
+Returns the string value of a key.
+
+get
+(
+
+key
+:
+RedisArgument
+
+)
+→
+
+BlobStringReply | NullReply
+
+Node.js Quick-Start
+
+import
+
+assert
+
+from
+
+'node:assert'
+;
+
+import
+
+{
+
+Redis
+
+}
+
+from
+
+'ioredis'
+;
+
+const
+
+redis
+
+=
+
+new
+
+Redis
+();
+
+const
+
+res1
+
+=
+
+await
+
+redis
+.
+set
+(
+'bike:1'
+,
+
+'Process 134'
+);
+
+console
+.
+log
+(
+res1
+);
+
+// >>> OK
+
+const
+
+res2
+
+=
+
+await
+
+redis
+.
+get
+(
+'bike:1'
+);
+
+console
+.
+log
+(
+res2
+);
+
+// >>> Process 134
+
+redis
+.
+disconnect
+();
+
+SET
+
+(
+
+@write
+
+,
+
+@string
+
+,
+
+@slow
+
+)
+
+Sets the string value of a key, ignoring its type. The key is created if it doesn't exist.
+
+set
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+string | Buffer | number
+,
+
+callback?
+:
+Callback<"OK">
+
+)
+→
+
+Result<"OK", Context>
+
+set
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+string | Buffer | number
+,
+
+get
+:
+"GET"
+,
+
+callback?
+:
+Callback<string | null>
+
+)
+→
+
+Result<string | null, Context>
+
+set
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+string | Buffer | number
+,
+
+nx
+:
+"NX"
+,
+
+callback?
+:
+Callback<"OK" | null>
+
+)
+→
+
+Result<"OK" | null, Context>
+
+set
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+string | Buffer | number
+,
+
+nx
+:
+"NX"
+,
+
+get
+:
+"GET"
+,
+
+callback?
+:
+Callback<string | null>
+
+)
+→
+
+Result<string | null, Context>
+
+set
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+string | Buffer | number
+,
+
+xx
+:
+"XX"
+,
+
+callback?
+:
+Callback<"OK" | null>
+
+)
+→
+
+Result<"OK" | null, Context>
+
+GET
+
+(
+
+@read
+
+,
+
+@string
+
+,
+
+@fast
+
+)
+
+Returns the string value of a key.
+
+get
+(
+
+key
+:
+RedisKey
+,
+
+callback?
+:
+Callback<string | null>
+
+)
+→
+
+Result<string | null, Context>
+
+ioredis Quick-Start
+
+package
+
+io.redis.examples
+;
+
+import
+
+redis.clients.jedis.RedisClient
+;
+
+public
+
+class
+
+SetGetExample
+
+{
+
+public
+
+void
+
+run
+()
+
+{
+
+RedisClient
+
+jedis
+
+=
+
+RedisClient
+.
+create
+(
+"redis://localhost:6379"
+);
+
+String
+
+status
+
+=
+
+jedis
+.
+set
+(
+"bike:1"
+,
+
+"Process 134"
+);
+
+if
+
+(
+"OK"
+.
+equals
+(
+status
+))
+
+System
+.
+out
+.
+println
+(
+"Successfully added a bike."
+);
+
+String
+
+value
+
+=
+
+jedis
+.
+get
+(
+"bike:1"
+);
+
+if
+
+(
+value
+
+!=
+
+null
+)
+
+System
+.
+out
+.
+println
+(
+"The name of the bike is: "
+
++
+
+value
+
++
+
+"."
+);
+
+jedis
+.
+close
+();
+
+}
+
+}
+
+SET
+
+(
+
+@write
+
+,
+
+@string
+
+,
+
+@slow
+
+)
+
+Sets the string value of a key, ignoring its type. The key is created if it doesn't exist.
+
+set
+(
+
+key
+:
+byte[]
+,
+
+value
+:
+byte[]
+
+)
+→
+
+String
+// simple-string-reply OK if SET was executed correctly, or null if the SET operation was not performed because the user specified the NX or XX option but the condition was not met.
+
+set
+(
+
+key
+:
+byte[]
+,
+
+value
+:
+byte[]
+,
+
+params
+:
+SetParams
+// key if it already exists. EX|PX, expire time units: EX = seconds; PX = milliseconds
+
+)
+→
+
+String
+// simple-string-reply OK if SET was executed correctly, or null if the SET operation was not performed because the user specified the NX or XX option but the condition was not met.
+
+set
+(
+
+key
+:
+String
+,
+
+value
+:
+String
+
+)
+→
+
+String
+// simple-string-reply OK if SET was executed correctly, or null if the SET operation was not performed because the user specified the NX or XX option but the condition was not met.
+
+set
+(
+
+key
+:
+String
+,
+
+value
+:
+String
+,
+
+params
+:
+SetParams
+// key if it already exists. EX|PX, expire time units: EX = seconds; PX = milliseconds
+
+)
+→
+
+String
+// simple-string-reply OK if SET was executed correctly, or null if the SET operation was not performed because the user specified the NX or XX option but the condition was not met.
+
+GET
+
+(
+
+@read
+
+,
+
+@string
+
+,
+
+@fast
+
+)
+
+Returns the string value of a key.
+
+get
+(
+
+key
+:
+String
+
+)
+→
+
+String
+// Bulk reply
+
+Java-Sync Quick-Start
+
+package
+
+io.redis.examples.async
+;
+
+import
+
+io.lettuce.core.RedisClient
+;
+
+import
+
+io.lettuce.core.api.async.RedisAsyncCommands
+;
+
+import
+
+io.lettuce.core.api.StatefulRedisConnection
+;
+
+import
+
+java.util.concurrent.CompletableFuture
+;
+
+public
+
+class
+
+SetGetExample
+
+{
+
+public
+
+void
+
+run
+()
+
+{
+
+RedisClient
+
+redisClient
+
+=
+
+RedisClient
+.
+create
+(
+"redis://localhost:6379"
+);
+
+try
+
+(
+StatefulRedisConnection
+<
+String
+,
+
+String
+>
+
+connection
+
+=
+
+redisClient
+.
+connect
+())
+
+{
+
+RedisAsyncCommands
+<
+String
+,
+
+String
+>
+
+asyncCommands
+
+=
+
+connection
+.
+async
+();
+
+CompletableFuture
+<
+Void
+>
+
+setGetExample
+
+=
+
+asyncCommands
+.
+set
+(
+"bike:1"
+,
+
+"Process 134"
+)
+
+.
+thenCompose
+(
+res1
+
+->
+
+{
+
+System
+.
+out
+.
+println
+(
+res1
+);
+
+// >>> OK
+
+return
+
+asyncCommands
+.
+get
+(
+"bike:1"
+);
+
+}).
+thenAccept
+(
+res2
+
+->
+
+{
+
+System
+.
+out
+.
+println
+(
+res2
+);
+
+// >>> Process 134
+
+}).
+toCompletableFuture
+();
+
+setGetExample
+.
+join
+();
+
+}
+
+finally
+
+{
+
+redisClient
+.
+shutdown
+();
+
+}
+
+}
+
+}
+
+SET
+
+(
+
+@write
+
+,
+
+@string
+
+,
+
+@slow
+
+)
+
+Sets the string value of a key, ignoring its type. The key is created if it doesn't exist.
+
+set
+(
+
+key
+:
+K
+,
+// the key.
+
+value
+:
+V
+// the value.
+
+)
+→
+
+RedisFuture<String>
+// String simple-string-reply OK if SET was executed correctly.
+
+set
+(
+
+key
+:
+K
+,
+// the key.
+
+value
+:
+V
+,
+// the value.
+
+setArgs
+:
+SetArgs
+// the setArgs.
+
+)
+→
+
+RedisFuture<String>
+// String simple-string-reply OK if SET was executed correctly.
+
+GET
+
+(
+
+@read
+
+,
+
+@string
+
+,
+
+@fast
+
+)
+
+Returns the string value of a key.
+
+get
+(
+
+key
+:
+K
+// the key.
+
+)
+→
+
+RedisFuture<V>
+// V bulk-string-reply the value of key, or null when key does not exist.
+
+Java-Async Quick-Start
+
+package
+
+io.redis.examples.reactive
+;
+
+import
+
+io.lettuce.core.RedisClient
+;
+
+import
+
+io.lettuce.core.api.reactive.RedisReactiveCommands
+;
+
+import
+
+io.lettuce.core.api.StatefulRedisConnection
+;
+
+import
+
+reactor.core.publisher.Mono
+;
+
+public
+
+class
+
+SetGetExample
+
+{
+
+public
+
+void
+
+run
+()
+
+{
+
+RedisClient
+
+redisClient
+
+=
+
+RedisClient
+.
+create
+(
+"redis://localhost:6379"
+);
+
+try
+
+(
+StatefulRedisConnection
+<
+String
+,
+
+String
+>
+
+connection
+
+=
+
+redisClient
+.
+connect
+())
+
+{
+
+RedisReactiveCommands
+<
+String
+,
+
+String
+>
+
+reactiveCommands
+
+=
+
+connection
+.
+commands
+(
+RedisReactiveCommands
+.
+factory
+());
+
+Mono
+<
+Void
+>
+
+setGetExample
+
+=
+
+reactiveCommands
+.
+set
+(
+"bike:1"
+,
+
+"Process 134"
+)
+
+.
+doOnNext
+(
+res1
+
+->
+
+{
+
+System
+.
+out
+.
+println
+(
+res1
+);
+
+// >>> OK
+
+})
+
+.
+then
+(
+reactiveCommands
+.
+get
+(
+"bike:1"
+))
+
+.
+doOnNext
+(
+res2
+
+->
+
+{
+
+System
+.
+out
+.
+println
+(
+res2
+);
+
+// >>> Process 134
+
+})
+
+.
+then
+();
+
+setGetExample
+.
+block
+();
+
+}
+
+finally
+
+{
+
+redisClient
+.
+shutdown
+();
+
+}
+
+}
+
+}
+
+SET
+
+(
+
+@write
+
+,
+
+@string
+
+,
+
+@slow
+
+)
+
+Sets the string value of a key, ignoring its type. The key is created if it doesn't exist.
+
+set
+(
+
+key
+:
+K
+,
+// the key.
+
+value
+:
+V
+// the value.
+
+)
+→
+
+Mono<String>
+// String simple-string-reply OK if SET was executed correctly.
+
+set
+(
+
+key
+:
+K
+,
+// the key.
+
+value
+:
+V
+,
+// the value.
+
+setArgs
+:
+SetArgs
+// the setArgs.
+
+)
+→
+
+Mono<String>
+// String simple-string-reply OK if SET was executed correctly.
+
+GET
+
+(
+
+@read
+
+,
+
+@string
+
+,
+
+@fast
+
+)
+
+Returns the string value of a key.
+
+get
+(
+
+key
+:
+K
+// the key.
+
+)
+→
+
+Mono<V>
+// V bulk-string-reply the value of key, or null when key does not exist.
+
+Java-Reactive Quick-Start
+
+package
+
+example_commands_test
+
+import
+
+(
+
+"context"
+
+"fmt"
+
+"github.com/redis/go-redis/v9"
+
+)
+
+func
+
+ExampleClient_Set_and_get
+()
+
+{
+
+ctx
+
+:=
+
+context
+.
+Background
+()
+
+rdb
+
+:=
+
+redis
+.
+NewClient
+(
+&
+redis
+.
+Options
+{
+
+Addr
+:
+
+"localhost:6379"
+,
+
+Password
+:
+
+""
+,
+
+// no password docs
+
+DB
+:
+
+0
+,
+
+// use default DB
+
+})
+
+err
+
+:=
+
+rdb
+.
+Set
+(
+ctx
+,
+
+"bike:1"
+,
+
+"Process 134"
+,
+
+0
+).
+Err
+()
+
+if
+
+err
+
+!=
+
+nil
+
+{
+
+panic
+(
+err
+)
+
+}
+
+fmt
+.
+Println
+(
+"OK"
+)
+
+value
+,
+
+err
+
+:=
+
+rdb
+.
+Get
+(
+ctx
+,
+
+"bike:1"
+).
+Result
+()
+
+if
+
+err
+
+!=
+
+nil
+
+{
+
+panic
+(
+err
+)
+
+}
+
+fmt
+.
+Printf
+(
+"The name of the bike is %s"
+,
+
+value
+)
+
+}
+
+SET
+
+(
+
+@write
+
+,
+
+@string
+
+,
+
+@slow
+
+)
+
+Sets the string value of a key, ignoring its type. The key is created if it doesn't exist.
+
+Set
+(
+
+ctx
+:
+context.Context
+,
+
+key
+:
+string
+,
+
+value
+:
+interface{}
+,
+
+expiration
+:
+time.Duration
+
+)
+→
+
+*StatusCmd
+
+SetArgs
+(
+
+ctx
+:
+context.Context
+,
+
+key
+:
+string
+,
+
+value
+:
+interface{}
+,
+
+a
+:
+SetArgs
+// Mode can be `NX`, `XX`, `IFEQ`, `IFNE`, `IFDEQ`, `IFDNE` or empty. MatchValue is used with IFEQ/IFNE; MatchDigest (a uint64 xxh3 hash) is used with IFDEQ/IFDNE.
+
+)
+→
+
+*StatusCmd
+
+SetIFEQ
+(
+
+ctx
+:
+context.Context
+,
+
+key
+:
+string
+,
+
+value
+:
+interface{}
+,
+
+matchValue
+:
+interface{}
+,
+
+expiration
+:
+time.Duration
+// Zero expiration means the key has no expiration time.
+
+)
+→
+
+*StatusCmd
+// Returns "OK" on success. Returns nil if the operation was aborted due to condition not matching.
+
+SetIFNE
+(
+
+ctx
+:
+context.Context
+,
+
+key
+:
+string
+,
+
+value
+:
+interface{}
+,
+
+matchValue
+:
+interface{}
+,
+
+expiration
+:
+time.Duration
+// Zero expiration means the key has no expiration time.
+
+)
+→
+
+*StatusCmd
+// Returns "OK" on success. Returns nil if the operation was aborted due to condition not matching.
+
+SetIFDEQ
+(
+
+ctx
+:
+context.Context
+,
+
+key
+:
+string
+,
+
+value
+:
+interface{}
+,
+
+matchDigest
+:
+uint64
+,
+// A uint64 xxh3 hash value.
+
+expiration
+:
+time.Duration
+// Zero expiration means the key has no expiration time.
+
+)
+→
+
+*StatusCmd
+// Returns "OK" on success. Returns nil if the operation was aborted due to condition not matching.
+
+SetIFDNE
+(
+
+ctx
+:
+context.Context
+,
+
+key
+:
+string
+,
+
+value
+:
+interface{}
+,
+
+matchDigest
+:
+uint64
+,
+// A uint64 xxh3 hash value.
+
+expiration
+:
+time.Duration
+// Zero expiration means the key has no expiration time.
+
+)
+→
+
+*StatusCmd
+// Returns "OK" on success. Returns nil if the operation was aborted due to condition not matching.
+
+GET
+
+(
+
+@read
+
+,
+
+@string
+
+,
+
+@fast
+
+)
+
+Returns the string value of a key.
+
+Get
+(
+
+ctx
+:
+context.Context
+,
+
+key
+:
+string
+
+)
+→
+
+*StringCmd
+
+Go Quick-Start
+
+using
+
+NRedisStack.Tests
+;
+
+using
+
+StackExchange.Redis
+;
+
+public
+
+class
+
+SetGetExample
+
+{
+
+public
+
+void
+
+Run
+()
+
+{
+
+var
+
+muxer
+
+=
+
+ConnectionMultiplexer
+.
+Connect
+(
+"localhost:6379"
+);
+
+var
+
+db
+
+=
+
+muxer
+.
+GetDatabase
+();
+
+bool
+
+status
+
+=
+
+db
+.
+StringSet
+(
+"bike:1"
+,
+
+"Process 134"
+);
+
+if
+
+(
+status
+)
+
+Console
+.
+WriteLine
+(
+"Successfully added a bike."
+);
+
+var
+
+value
+
+=
+
+db
+.
+StringGet
+(
+"bike:1"
+);
+
+if
+
+(
+value
+.
+HasValue
+)
+
+Console
+.
+WriteLine
+(
+"The name of the bike is: "
+
++
+
+value
+
++
+
+"."
+);
+
+}
+
+}
+
+SET
+
+(
+
+@write
+
+,
+
+@string
+
+,
+
+@slow
+
+)
+
+Sets the string value of a key, ignoring its type. The key is created if it doesn't exist.
+
+StringSet
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+RedisValue
+,
+
+expiry
+:
+TimeSpan?
+,
+// The expiry to set.
+
+when
+:
+When
+// Which condition to set the value under (defaults to always).
+
+)
+→
+
+bool
+// true if the keys were set, false otherwise.
+
+StringSet
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+RedisValue
+,
+
+expiry
+:
+TimeSpan?
+,
+// The expiry to set.
+
+when
+:
+When
+,
+// Which condition to set the value under (defaults to always).
+
+flags
+:
+CommandFlags
+// The flags to use for this operation.
+
+)
+→
+
+bool
+// true if the keys were set, false otherwise.
+
+StringSet
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+RedisValue
+,
+
+expiry
+:
+TimeSpan?
+,
+// The expiry to set.
+
+keepTtl
+:
+bool
+,
+
+when
+:
+When
+,
+// Which condition to set the value under (defaults to always).
+
+flags
+:
+CommandFlags
+// The flags to use for this operation.
+
+)
+→
+
+bool
+// true if the keys were set, false otherwise.
+
+StringSet
+(
+
+key
+:
+RedisKey
+,
+
+value
+:
+RedisValue
+,
+
+expiry
+:
+Expiration
+,
+// The expiry to set.
+
+when
+:
+ValueCondition
+,
+// Which condition to set the value under (defaults to always).
+
+flags
+:
+CommandFlags
+// The flags to use for this operation.
+
+)
+→
+
+bool
+// true if the keys were set, false otherwise.
+
+StringSet
+(
+
+values
+:
+KeyValuePair<RedisKey, RedisValue>[]
+,
+// The keys and values to set.
+
+when
+:
+When
+,
+// Which condition to set the value under (defaults to always).
+
+flags
+:
+CommandFlags
+// The flags to use for this operation.
+
+)
+→
+
+bool
+// true if the keys were set, false otherwise.
+
+GET
+
+(
+
+@read
+
+,
+
+@string
+
+,
+
+@fast
+
+)
+
+Returns the string value of a key.
+
+StringGet
+(
+
+key
+:
+RedisKey
+,
+
+flags
+:
+CommandFlags
+// The flags to use for this operation.
+
+)
+→
+
+RedisValue
+// The values of the strings with Null for keys do not exist.
+
+StringGet
+(
+
+keys
+:
+RedisKey[]
+,
+// The keys of the strings.
+
+flags
+:
+CommandFlags
+// The flags to use for this operation.
+
+)
+→
+
+RedisValue[]
+// The values of the strings with Null for keys do not exist.
+
+C#-Sync (SE.Redis) Quick-Start
+
+<?
+php
+
+use
+
+Predis\Client
+
+as
+
+PredisClient
+;
+
+class
+
+SetGetTest
+
+{
+
+public
+
+function
+
+testSetGet
+()
+
+{
+
+$r
+
+=
+
+new
+
+PredisClient
+([
+
+'scheme'
+
+=>
+
+'tcp'
+,
+
+'host'
+
+=>
+
+'127.0.0.1'
+,
+
+'port'
+
+=>
+
+6379
+,
+
+'password'
+
+=>
+
+''
+,
+
+'database'
+
+=>
+
+0
+,
+
+]);
+
+$res1
+
+=
+
+$r
+->
+set
+(
+'bike:1'
+,
+
+'Process 134'
+);
+
+echo
+
+$res1
+
+.
+
+PHP_EOL
+;
+
+// >>> OK
+
+$res2
+
+=
+
+$r
+->
+get
+(
+'bike:1'
+);
+
+echo
+
+$res2
+
+.
+
+PHP_EOL
+;
+
+// >>> Process 134
+
+}
+
+}
+
+SET
+
+(
+
+@write
+
+,
+
+@string
+
+,
+
+@slow
+
+)
+
+Sets the string value of a key, ignoring its type. The key is created if it doesn't exist.
+
+set
+(
+
+$key
+:
+string
+,
+
+$value
+:
+mixed
+,
+
+$expireResolution
+:
+mixed
+,
+
+$expireTTL
+:
+mixed
+,
+
+$flag
+:
+mixed
+,
+
+$flagValue
+:
+mixed
+
+)
+→
+
+Status|null
+
+GET
+
+(
+
+@read
+
+,
+
+@string
+
+,
+
+@fast
+
+)
+
+Returns the string value of a key.
+
+get
+(
+
+$key
+:
+string
+
+)
+→
+
+string|null
+
+PHP Quick-Start
+
+require
+
+'redis'
+
+r
+
+=
+
+Redis
+.
+new
+
+res1
+
+=
+
+r
+.
+set
+(
+'bike:1'
+,
+
+'Process 134'
+)
+
+puts
+
+res1
+
+# >>> OK
+
+res2
+
+=
+
+r
+.
+get
+(
+'bike:1'
+)
+
+puts
+
+res2
+
+# >>> Process 134
+
+SET
+
+(
+
+@write
+
+,
+
+@string
+
+,
+
+@slow
+
+)
+
+Sets the string value of a key, ignoring its type. The key is created if it doesn't exist.
+
+set
+(
+
+key
+:
+String
+,
+
+value
+:
+String
+,
+
+ex
+:
+Integer
+,
+// Set the specified expire time, in seconds.
+
+px
+:
+Integer
+,
+// Set the specified expire time, in milliseconds.
+
+exat
+:
+Integer
+,
+// Set the specified Unix time at which the key will expire, in seconds.
+
+pxat
+:
+Integer
+,
+// Set the specified Unix time at which the key will expire, in milliseconds.
+
+nx
+:
+Boolean
+,
+// Only set the key if it does not already exist.
+
+xx
+:
+Boolean
+,
+// Only set the key if it already exists.
+
+keepttl
+:
+Boolean
+,
+// Retain the time to live associated with the key.
+
+get
+:
+Boolean
+// Return the old string stored at key, or nil if key did not exist.
+
+)
+→
+
+String, Boolean
+// "OK" or true, false if :nx => true or :xx => true
+
+GET
+
+(
+
+@read
+
+,
+
+@string
+
+,
+
+@fast
+
+)
+
+Returns the string value of a key.
+
+get
+(
+
+key
+:
+String
+
+)
+→
+
+String
+
+Ruby Quick-Start
+
+mod
+
+set_and_get_tests
+
+{
+
+use
+
+redis
+::
+Commands
+;
+
+fn
+
+run
+()
+
+{
+
+let
+
+mut
+
+r
+
+=
+
+match
+
+redis
+::
+Client
+::
+open
+(
+"redis://127.0.0.1"
+)
+
+{
+
+Ok
+(
+client
+)
+
+=>
+
+match
+
+client
+.
+get_connection
+()
+
+{
+
+Ok
+(
+conn
+)
+
+=>
+
+conn
+,
+
+Err
+(
+e
+)
+
+=>
+
+{
+
+println!
+(
+"Failed to connect to Redis:
+{e}
+"
+);
+
+return
+;
+
+}
+
+},
+
+Err
+(
+e
+)
+
+=>
+
+{
+
+println!
+(
+"Failed to create Redis client:
+{e}
+"
+);
+
+return
+;
+
+}
+
+};
+
+if
+
+let
+
+Ok
+(
+res1
+)
+
+=
+
+r
+.
+set
+(
+"bike:1"
+,
+
+"Process 134"
+)
+
+{
+
+let
+
+res1
+:
+String
+
+=
+
+res1
+;
+
+println!
+(
+"
+{res1}
+"
+);
+
+// >>> OK
+
+}
+
+if
+
+let
+
+Ok
+(
+res2
+)
+
+=
+
+r
+.
+get
+(
+"bike:1"
+)
+
+{
+
+let
+
+res2
+:
+String
+
+=
+
+res2
+;
+
+println!
+(
+"
+{res2}
+"
+);
+
+// >>> Process 134
+
+}
+
+}
+
+}
+
+SET
+
+(
+
+@write
+
+,
+
+@string
+
+,
+
+@slow
+
+)
+
+Sets the string value of a key, ignoring its type. The key is created if it doesn't exist.
+
+set
+(
+
+key
+:
+K
+,
+
+value
+:
+V
+
+)
+→
+
+(())
+
+set_options
+(
+
+key
+:
+K
+,
+
+value
+:
+V
+,
+
+options
+:
+SetOptions
+
+)
+→
+
+(Option<String>)
+
+GET
+
+(
+
+@read
+
+,
+
+@string
+
+,
+
+@fast
+
+)
+
+Returns the string value of a key.
+
+get
+(
+
+key
+:
+K
+
+)
+→
+
+(Option<String>)
+
+get
+(
+
+mut self
+:
+Any
+,
+
+get
+:
+bool
+
+)
+→
+
+Self
+
+Rust-Sync Quick-Start
+
+mod
+
+set_and_get_tests
+
+{
+
+use
+
+redis
+::
+AsyncCommands
+;
+
+async
+
+fn
+
+run
+()
+
+{
+
+let
+
+mut
+
+r
+
+=
+
+match
+
+redis
+::
+Client
+::
+open
+(
+"redis://127.0.0.1"
+)
+
+{
+
+Ok
+(
+client
+)
+
+=>
+
+match
+
+client
+.
+get_multiplexed_async_connection
+().
+await
+
+{
+
+Ok
+(
+conn
+)
+
+=>
+
+conn
+,
+
+Err
+(
+e
+)
+
+=>
+
+{
+
+println!
+(
+"Failed to connect to Redis:
+{e}
+"
+);
+
+return
+;
+
+}
+
+},
+
+Err
+(
+e
+)
+
+=>
+
+{
+
+println!
+(
+"Failed to create Redis client:
+{e}
+"
+);
+
+return
+;
+
+}
+
+};
+
+if
+
+let
+
+Ok
+(
+res1
+)
+
+=
+
+r
+.
+set
+(
+"bike:1"
+,
+
+"Process 134"
+).
+await
+
+{
+
+let
+
+res1
+:
+String
+
+=
+
+res1
+;
+
+println!
+(
+"
+{res1}
+"
+);
+
+// >>> OK
+
+}
+
+if
+
+let
+
+Ok
+(
+res2
+)
+
+=
+
+r
+.
+get
+(
+"bike:1"
+).
+await
+
+{
+
+let
+
+res2
+:
+String
+
+=
+
+res2
+;
+
+println!
+(
+"
+{res2}
+"
+);
+
+// >>> Process 134
+
+}
+
+}
+
+}
+
+SET
+
+(
+
+@write
+
+,
+
+@string
+
+,
+
+@slow
+
+)
+
+Sets the string value of a key, ignoring its type. The key is created if it doesn't exist.
+
+set
+(
+
+key
+:
+K
+,
+
+value
+:
+V
+
+)
+→
+
+(())
+
+set_options
+(
+
+key
+:
+K
+,
+
+value
+:
+V
+,
+
+options
+:
+SetOptions
+
+)
+→
+
+(Option<String>)
+
+GET
+
+(
+
+@read
+
+,
+
+@string
+
+,
+
+@fast
+
+)
+
+Returns the string value of a key.
+
+get
+(
+
+key
+:
+K
+
+)
+→
+
+(Option<String>)
+
+get
+(
+
+mut self
+:
+Any
+,
+
+get
+:
+bool
+
+)
+→
+
+Self
+
+Rust-Async Quick-Start
+
+Details
+
+Hash digest
+
+A hash digest is a fixed-size numerical representation of a string value, computed using the XXH3 hash algorithm. Redis uses this hash digest for efficient comparison operations without needing to compare the full string content. You can retrieve a key's hash digest using the
+DIGEST
+command, which returns it as a hexadecimal string that you can use with the
+IFDEQ
+and
+IFDNE
+options, and also the
+DELEX
+command's
+IFDEQ
+and
+IFDNE
+options.
+
+Patterns
+
+Note: The following pattern is discouraged in favor of
+the Redlock algorithm
+which is only a bit more complex to implement, but offers better guarantees and is fault tolerant.
+
+The command
+SET resource-name anystring NX EX max-lock-time
+is a simple way to implement a locking system with Redis.
+
+A client can acquire the lock if the above command returns
+OK
+(or retry after some time if the command returns Nil), and remove the lock just using
+DEL
+.
+
+The lock will be auto-released after the expire time is reached.
+
+It is possible to make this system more robust modifying the unlock schema as follows:
+
+Instead of setting a fixed string, set a non-guessable large random string, called token.
+
+Instead of releasing the lock with
+DEL
+, send a script that only removes the key if the value matches.
+
+This avoids that a client will try to release the lock after the expire time deleting the key created by another client that acquired the lock later.
+
+An example of unlock script would be similar to the following:
+
+if redis.call("get",KEYS[1]) == ARGV[1]
+then
+return redis.call("del",KEYS[1])
+else
+return 0
+end
+
+The script should be called with
+EVAL ...script... 1 resource-name token-value
+
+Redis Software and Redis Cloud compatibility
+
+Redis
+Software
+
+Redis
+Cloud
+
+Notes
+
+✅ Standard
+✅ Active-Active
+
+✅ Standard
+✅ Active-Active
+
+Return information
+
+RESP2
+
+RESP3
+
+If
+GET
+was not specified, one of the following:
+
+Null bulk string reply
+in the following two cases.
+
+The key doesn’t exist and
+XX/IFEQ/IFDEQ
+was specified. The key was not created.
+
+The key exists, and
+NX
+was specified or a specified
+IFEQ/IFNE/IFDEQ/IFDNE
+condition is false. The key was not set.
+
+Simple string reply
+:
+OK
+: The key was set.
+
+If
+GET
+was specified, one of the following:
+
+Null bulk string reply
+: The key didn't exist before the
+SET
+operation, whether the key was created of not.
+
+Bulk string reply
+: The previous value of the key, whether the key was set or not.
+
+If
+GET
+was not specified, one of the following:
+
+Null reply
+in the following two cases.
+
+The key doesn’t exist and
+XX/IFEQ/IFDEQ
+was specified. The key was not created.
+
+The key exists, and
+NX
+was specified or a specified
+IFEQ/IFNE/IFDEQ/IFDNE
+condition is false. The key was not set.
+
+Simple string reply
+:
+OK
+: The key was set.
+
+If
+GET
+was specified, one of the following:
+
+Null reply
+: The key didn't exist before the
+SET
+operation, whether the key was created of not.
+
+Bulk string reply
+: The previous value of the key, whether the key was set or not.
+
+History
+
+Starting with Redis version 2.6.12: Added the
+EX
+,
+PX
+,
+NX
+and
+XX
+options.
+
+Starting with Redis version 6.0.0: Added the
+KEEPTTL
+option.
+
+Starting with Redis version 6.2.0: Added the
+GET
+,
+EXAT
+and
+PXAT
+option.
+
+Starting with Redis version 7.0.0: Allowed the
+NX
+and
+GET
+options to be used together.
+
+Starting with Redis version 8.4.0: Added 'IFEQ', 'IFNE', 'IFDEQ', 'IFDNE' options.
+
+RATE THIS PAGE
+
+★
+
+★
+
+★
+
+★
+
+★
+
+Back to top ↑

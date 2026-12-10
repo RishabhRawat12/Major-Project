@@ -1,0 +1,299 @@
+[
+  {
+    "doc_id": "py_controlflow",
+    "source_document": "Python",
+    "source_section": "More Control Flow Tools",
+    "source_url": "https://docs.python.org/3/tutorial/controlflow.html",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\py_controlflow.txt",
+    "status": "ok",
+    "chars": 36499
+  },
+  {
+    "doc_id": "py_datastructures",
+    "source_document": "Python",
+    "source_section": "Data Structures",
+    "source_url": "https://docs.python.org/3/tutorial/datastructures.html",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\py_datastructures.txt",
+    "status": "ok",
+    "chars": 26033
+  },
+  {
+    "doc_id": "py_io",
+    "source_document": "Python",
+    "source_section": "Input and Output",
+    "source_url": "https://docs.python.org/3/tutorial/inputoutput.html",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\py_io.txt",
+    "status": "ok",
+    "chars": 18963
+  },
+  {
+    "doc_id": "py_errors",
+    "source_document": "Python",
+    "source_section": "Errors and Exceptions",
+    "source_url": "https://docs.python.org/3/tutorial/errors.html",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\py_errors.txt",
+    "status": "ok",
+    "chars": 21908
+  },
+  {
+    "doc_id": "py_builtins",
+    "source_document": "Python",
+    "source_section": "Built-in Functions",
+    "source_url": "https://docs.python.org/3/library/functions.html",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\py_builtins.txt",
+    "status": "ok",
+    "chars": 82264
+  },
+  {
+    "doc_id": "py_re",
+    "source_document": "Python",
+    "source_section": "re \u2014 Regular expression operations",
+    "source_url": "https://docs.python.org/3/library/re.html",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\py_re.txt",
+    "status": "ok",
+    "chars": 67936
+  },
+  {
+    "doc_id": "py_asyncio",
+    "source_document": "Python",
+    "source_section": "asyncio \u2014 Asynchronous I/O",
+    "source_url": "https://docs.python.org/3/library/asyncio.html",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\py_asyncio.txt",
+    "status": "ok",
+    "chars": 2641
+  },
+  {
+    "doc_id": "py_asyncio_task",
+    "source_document": "Python",
+    "source_section": "Coroutines and Tasks",
+    "source_url": "https://docs.python.org/3/library/asyncio-task.html",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\py_asyncio_task.txt",
+    "status": "ok",
+    "chars": 45100
+  },
+  {
+    "doc_id": "pg_constraints",
+    "source_document": "PostgreSQL",
+    "source_section": "Constraints",
+    "source_url": "https://www.postgresql.org/docs/current/ddl-constraints.html",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\pg_constraints.txt",
+    "status": "ok",
+    "chars": 22706
+  },
+  {
+    "doc_id": "pg_createtable",
+    "source_document": "PostgreSQL",
+    "source_section": "CREATE TABLE",
+    "source_url": "https://www.postgresql.org/docs/current/sql-createtable.html",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\pg_createtable.txt",
+    "status": "ok",
+    "chars": 67768
+  },
+  {
+    "doc_id": "pg_indexes",
+    "source_document": "PostgreSQL",
+    "source_section": "Indexes Introduction",
+    "source_url": "https://www.postgresql.org/docs/current/indexes-intro.html",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\pg_indexes.txt",
+    "status": "ok",
+    "chars": 4100
+  },
+  {
+    "doc_id": "pg_index_types",
+    "source_document": "PostgreSQL",
+    "source_section": "Index Types",
+    "source_url": "https://www.postgresql.org/docs/current/indexes-types.html",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\pg_index_types.txt",
+    "status": "ok",
+    "chars": 6140
+  },
+  {
+    "doc_id": "pg_tx_iso",
+    "source_document": "PostgreSQL",
+    "source_section": "Transaction Isolation",
+    "source_url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\pg_tx_iso.txt",
+    "status": "ok",
+    "chars": 24021
+  },
+  {
+    "doc_id": "git_commit",
+    "source_document": "Git",
+    "source_section": "git-commit",
+    "source_url": "https://git-scm.com/docs/git-commit",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\git_commit.txt",
+    "status": "ok",
+    "chars": 27116
+  },
+  {
+    "doc_id": "git_branch",
+    "source_document": "Git",
+    "source_section": "git-branch",
+    "source_url": "https://git-scm.com/docs/git-branch",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\git_branch.txt",
+    "status": "ok",
+    "chars": 22881
+  },
+  {
+    "doc_id": "git_merge",
+    "source_document": "Git",
+    "source_section": "git-merge",
+    "source_url": "https://git-scm.com/docs/git-merge",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\git_merge.txt",
+    "status": "ok",
+    "chars": 34582
+  },
+  {
+    "doc_id": "git_log",
+    "source_document": "Git",
+    "source_section": "git-log",
+    "source_url": "https://git-scm.com/docs/git-log",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\git_log.txt",
+    "status": "ok",
+    "chars": 106706
+  },
+  {
+    "doc_id": "git_reset",
+    "source_document": "Git",
+    "source_section": "git-reset",
+    "source_url": "https://git-scm.com/docs/git-reset",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\git_reset.txt",
+    "status": "ok",
+    "chars": 17799
+  },
+  {
+    "doc_id": "git_rebase",
+    "source_document": "Git",
+    "source_section": "git-rebase",
+    "source_url": "https://git-scm.com/docs/git-rebase",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\git_rebase.txt",
+    "status": "ok",
+    "chars": 54507
+  },
+  {
+    "doc_id": "fastapi_first",
+    "source_document": "FastAPI",
+    "source_section": "First Steps",
+    "source_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\fastapi_first.txt",
+    "status": "ok",
+    "chars": 12390
+  },
+  {
+    "doc_id": "fastapi_path",
+    "source_document": "FastAPI",
+    "source_section": "Path Parameters",
+    "source_url": "https://fastapi.tiangolo.com/tutorial/path-params/",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\fastapi_path.txt",
+    "status": "ok",
+    "chars": 10791
+  },
+  {
+    "doc_id": "fastapi_query",
+    "source_document": "FastAPI",
+    "source_section": "Query Parameters",
+    "source_url": "https://fastapi.tiangolo.com/tutorial/query-params/",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\fastapi_query.txt",
+    "status": "ok",
+    "chars": 6046
+  },
+  {
+    "doc_id": "fastapi_body",
+    "source_document": "FastAPI",
+    "source_section": "Request Body",
+    "source_url": "https://fastapi.tiangolo.com/tutorial/body/",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\fastapi_body.txt",
+    "status": "ok",
+    "chars": 7626
+  },
+  {
+    "doc_id": "fastapi_deps",
+    "source_document": "FastAPI",
+    "source_section": "Dependencies",
+    "source_url": "https://fastapi.tiangolo.com/tutorial/dependencies/",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\fastapi_deps.txt",
+    "status": "ok",
+    "chars": 12470
+  },
+  {
+    "doc_id": "docker_intro",
+    "source_document": "Docker",
+    "source_section": "Docker Overview",
+    "source_url": "https://docs.docker.com/get-started/docker-overview/",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\docker_intro.txt",
+    "status": "ok",
+    "chars": 10899
+  },
+  {
+    "doc_id": "docker_volumes",
+    "source_document": "Docker",
+    "source_section": "Volumes",
+    "source_url": "https://docs.docker.com/engine/storage/volumes/",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\docker_volumes.txt",
+    "status": "ok",
+    "chars": 24478
+  },
+  {
+    "doc_id": "docker_network",
+    "source_document": "Docker",
+    "source_section": "Networking Overview",
+    "source_url": "https://docs.docker.com/engine/network/",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\docker_network.txt",
+    "status": "ok",
+    "chars": 12294
+  },
+  {
+    "doc_id": "docker_compose",
+    "source_document": "Docker",
+    "source_section": "Compose Application Model",
+    "source_url": "https://docs.docker.com/compose/intro/compose-application-model/",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\docker_compose.txt",
+    "status": "ok",
+    "chars": 7555
+  },
+  {
+    "doc_id": "redis_types",
+    "source_document": "Redis",
+    "source_section": "Redis Data Types",
+    "source_url": "https://redis.io/docs/latest/develop/data-types/",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\redis_types.txt",
+    "status": "ok",
+    "chars": 6162
+  },
+  {
+    "doc_id": "redis_hashes",
+    "source_document": "Redis",
+    "source_section": "Redis Hashes",
+    "source_url": "https://redis.io/docs/latest/develop/data-types/hashes/",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\redis_hashes.txt",
+    "status": "ok",
+    "chars": 198987
+  },
+  {
+    "doc_id": "redis_set",
+    "source_document": "Redis",
+    "source_section": "SET Command",
+    "source_url": "https://redis.io/docs/latest/commands/set/",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\redis_set.txt",
+    "status": "ok",
+    "chars": 36510
+  },
+  {
+    "doc_id": "redis_expire",
+    "source_document": "Redis",
+    "source_section": "EXPIRE Command",
+    "source_url": "https://redis.io/docs/latest/commands/expire/",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\redis_expire.txt",
+    "status": "ok",
+    "chars": 47114
+  },
+  {
+    "doc_id": "redis_tx",
+    "source_document": "Redis",
+    "source_section": "Redis Transactions",
+    "source_url": "https://redis.io/docs/latest/develop/using-commands/transactions/",
+    "file_path": "C:\\Users\\user\\Desktop\\MAJOR PROJECT\\data\\clean_docs\\redis_tx.txt",
+    "status": "ok",
+    "chars": 9833
+  }
+]

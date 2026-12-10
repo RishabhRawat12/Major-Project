@@ -1,0 +1,790 @@
+question_id,category,source_document,final_label,C0_answer,C0_judge,C0_sem,C0_f1,C0_composite,C0_tokens,C0_prompt_tokens,C0_completion_tokens,C0_latency_ms,C0_cost_usd,C1_answer,C1_judge,C1_sem,C1_f1,C1_composite,C1_faithfulness,C1_tokens,C1_prompt_tokens,C1_completion_tokens,C1_latency_ms,C1_cost_usd,C2_answer,C2_judge,C2_sem,C2_f1,C2_composite,C2_faithfulness,C2_tokens,C2_prompt_tokens,C2_completion_tokens,C2_latency_ms,C2_cost_usd
+P001,General,Python,C0,"In Python, an **exception** is an event that occurs during the execution of a program that disrupts the normal flow of instructions. When a Python script encounters a situation it cannot cope with, it raises an exception. If the exception is not handled, the program will crash and display a traceback.
+
+### Exception vs. Syntax Error
+
+The key difference lies in *when* the error is detected and *why* it occurs:
+
+| Feature | Syntax Error | Exception |
+| :--- | :--- | :--- |
+| **When it occurs** | **Compile-time** (before the code runs). Python parses the code and finds invalid grammar. | **Run-time** (while the code is executing). The grammar is correct, but an operational issue occurs. |
+| **Program Execution** | The code **never runs** at all. No bytecode is generated. | The code **starts running**, but stops abruptly when the error is hit. |
+| **Examples** | Missing a colon (`if True print(""Hello"")`), mismatched parentheses, misspelled keywords (`def` written as `edfs`). | Dividing by zero (`5 / 0`), trying to open a file that doesn't exist (`FileNotFoundError`), accessing an out-of-range index (`IndexError`). |
+| **Handling** | Cannot be caught using `try-except` blocks because the file cannot even be parsed. | Can (and often should) be gracefully handled using `try-except` blocks. |
+
+### Example Comparison
+
+**Syntax Error:**
+```python
+if True
+    print(""Hello"")
+# Output: SyntaxError: invalid syntax (the code won't even start)
+```
+
+**Exception:**
+```python
+x = 10 / 0
+# Output: ZeroDivisionError: division by zero (the code ran until it hit this line)
+```",1.0,0.7905,0.218,0.8408,429,41,388,14282.12,0.0009823,"Based on the provided documentation, the text distinguishes between two kinds of errors: syntax errors and exceptions. 
+
+* **Syntax Errors** (also known as parsing errors) occur when the parser encounters invalid syntax (such as a missing colon before a function). The parser repeats the offending line and displays little arrows pointing at the place where the error was detected.
+* **Exceptions** are run-time errors that occur during execution (such as a `ZeroDivisionError` resulting from dividing by zero, or an `OSError`). Exception handlers can handle not only exceptions that occur immediately in the `try` clause, but also those that occur inside functions that are called (even indirectly) within the `try` clause.",1.0,0.7939,0.2222,0.8421,1.0,1109,965,144,5584.05,0.0006495,"Based on the provided documentation:
+
+* **Syntax Errors** (also known as parsing errors) are detected by the parser while you are still learning Python. The parser repeats the offending line and displays little arrows pointing at the place where the error was detected (though this is not always the exact place that needs to be fixed, such as a missing colon before a function). 
+* **Exceptions** are distinct from syntax errors. The provided text mentions that there are ""at least two distinguishable kinds of errors: syntax errors and exceptions,"" but it does not explicitly define what an exception is overall. However, it notes that programs may name their own exceptions by creating a new exception class (which should typically be derived directly or indirectly from the `Exception` class).",0.5,0.854,0.1988,0.5256,0.0,1178,1026,152,4931.26,0.0006878
+P002,General,Python,C0,"### Purpose of a Coroutine in `asyncio`
+
+In Python, a coroutine is a specialized function (defined with `async def`) designed for **cooperative multitasking**. Its primary purposes are:
+
+1. **Asynchronous Execution:** Allowing the program to pause execution (`await`) while waiting for slow operations (like I/O, network requests, or timers) to complete, freeing the event loop to run other tasks in the meantime.
+2. **Sequential Readability:** Enabling asynchronous code to be written in a linear, synchronous-looking style without getting bogged down in complex callback chains (""callback hell"").
+
+---
+
+### What Happens If You Call It Without Awaiting or Scheduling?
+
+If you simply call an async function (e.g., `my_coroutine()`) without using `await`, `asyncio.run()`, or `asyncio.create_task()`:
+
+1. **It does not execute the code inside it.** Instead, calling the function merely instantiates and returns a **coroutine object**.
+2. **Python raises a RuntimeWarning:** The interpreter detects that a coroutine object was created but never awaited, and outputs a warning to the console:
+   ```text
+   RuntimeWarning: coroutine 'my_coroutine' was never awaited
+   ```
+3. **Memory/Resource Leak (briefly):** The coroutine object sits in memory until garbage collected, but no actual work is performed.",1.0,0.8482,0.2679,0.8598,347,50,297,10449.82,0.0007575,"Based on the provided documentation context:
+
+* **Purpose of a coroutine:** Coroutines declared with the `async/await` syntax are the preferred way of writing asyncio applications. Additionally, tasks can be used to schedule coroutines concurrently. 
+* **What happens if you simply call it:** Simply calling a coroutine (such as calling `main()` or `nested()`) will create a coroutine object (e.g., `<coroutine object main at 0x1053bb7c8>`), but it will **not schedule it to be executed** and **it won't run at all**. If a coroutine object is created but not awaited, calling it without awaiting it will raise a `RuntimeWarning`.",1.0,0.9055,0.3824,0.8885,1.0,1029,878,151,3672.83,0.0006409,"Based on the provided documentation:
+
+* **Purpose of a coroutine:** Coroutines declared with the `async/await` syntax are the preferred way of writing asyncio applications, used to define asynchronous functions (coroutine functions) that can be awaited or scheduled to run concurrently using tasks.
+* **What happens if you simply call it without awaiting or scheduling it:** Nothing happens. A coroutine object is created, but it *won't run at all*. Simply calling a coroutine (e.g., `nested()` or `main()`) only returns a coroutine object (for example, `<coroutine object main at 0x1053bb7c8>`), and failing to await it will raise a `RuntimeWarning`.",1.0,0.904,0.4526,0.8987,1.0,1231,1079,152,11210.72,0.0007037
+P003,Direct Factual,Python,C0,`len()`,1.0,0.7236,0.0909,0.8084,48,45,3,1567.17,2.1e-05,"Based on the provided documentation, the function mentioned that relates to the length is `len()` (used as `len(a)` to get the length of list `a`). However, the provided text does not explicitly state that `len()` ""returns the number of items in an object such as a list or string""; it only shows it being used in a `for` loop like `range(len(a))`. 
+
+Therefore, based strictly on the provided context, the text does not contain a full definition for the `len()` function.",0.0,0.8296,0.3269,0.215,1.0,1053,942,111,10262.6,0.0005601,"Based on the provided documentation, the built-in function is `len()`.",1.0,0.7688,0.375,0.86,1.0,1231,1215,16,13171.68,0.0004045
+P004,Direct Factual,Python,C0,"The main difference lies in **where** in the string the regex engine looks for a match:
+
+*   **`re.match()`**: Checks for a match **only at the beginning** of the string. If the pattern does not match the very first character(s), it returns `None`.
+*   **`re.search()`**: Scans through the **entire string** looking for the *first* location where the pattern produces a match, even if it is in the middle or at the end.
+
+### Example:
+
+```python
+import re
+
+text = ""Hello World""
+
+# re.match looks at the start
+print(re.match(""World"", text))  # Output: None (doesn't start with ""World"")
+print(re.match(""Hello"", text))  # Output: <re.Match object...> (starts with ""Hello"")
+
+# re.search scans the whole string
+print(re.search(""World"", text))  # Output: <re.Match object...> (finds ""World"")
+```
+
+### Summary:
+* Use `re.match()` when you need to verify that a string *starts with* a specific pattern.
+* Use `re.search()` when you need to find a pattern *anywhere* inside a string.",1.0,0.7892,0.3246,0.8565,316,44,272,9712.5,0.0006932,"Based on the provided documentation:
+
+* **`re.match()`** (which has been soft deprecated since version 3.15 in favor of the alternate prefix `prefixmatch()`) is used to express intent more explicitly (as the norm in other languages/implementations uses ""match"" to refer to the behavior of what Python has always called `search()`). 
+* **`re.search()`** checks for a match anywhere in the string (which is what Perl does by default).",0.75,0.7492,0.3137,0.6844,1.0,990,888,102,7257.58,0.0005214,"Based on the provided documentation:
+
+* **`re.match()`** (which was soft deprecated since version 3.15 in favor of the alternate name `re.prefixmatch()`) matches the beginning of the string.
+* **`re.search()`** scans through the `string` looking for the first location where the regular expression `pattern` produces a match anywhere in the string. 
+
+*(Note: The documentation also notes that in other languages and regular expression implementations, the norm is to use the term ""match"" to refer to the behavior of what Python has always called `search()`.)*",1.0,0.8508,0.4538,0.8882,1.0,1239,1113,126,10155.63,0.0006489
+P005,Complex,Python,C0,"To safely read a file in Python, combining a `try/except` block with a `with` statement (Context Manager) ensures two things: **error handling** (if the file doesn't exist or can't be read) and **resource cleanup** (ensuring the file handle is properly closed).
+
+Here is how they work together:
+
+### Code Example
+
+```python
+file_path = ""example.txt""
+
+try:
+    with open(file_path, ""r"", encoding=""utf-8"") as file:
+        content = file.read()
+        print(content)
+      
+# Catching specific exceptions related to files
+except FileNotFoundError:
+    print(f""Error: The file '{file_path}' does not exist."")
+except PermissionError:
+    print(f""Error: You do not have permission to read '{file_path}'."")
+except OSError as e:
+    print(f""Error: An unexpected I/O error occurred: {e}"")
+```
+
+### How They Interact Step-by-Step
+
+1. **The `try` block initiates the operation:** Python attempts to execute the code inside the block.
+2. **The `with` statement handles resource management:** 
+   * `open()` is called. If it succeeds, the `with` statement takes ownership of the file object and assigns it to the variable `file`.
+   * Regardless of whether the code inside the `with` block finishes successfully or crashes halfway through (e.g., a `UnicodeDecodeError`), the `with` statement's built-in cleanup protocol (`__exit__`) **automatically closes the file**. This prevents resource leaks.
+3. **The `except` block catches failures during setup or execution:**
+   * If `open()` fails because the file doesn't exist, it immediately raises a `FileNotFoundError`. 
+   * Because this happens *outside* or *at the boundary* of the `with` block, execution jumps straight to the corresponding `except` block. 
+   * *Note:* Because the file never successfully opened in the `FileNotFoundError` scenario, there is no file handle to close, and no cleanup is needed.
+
+### Summary of Responsibilities
+
+* **`try/except`**: Handles the **logic flow** when things go wrong (graceful degradation, user warnings, logging).
+* **`with` statement**: Handles the **lifecycle** of the resource (guaranteeing cleanup).",1.0,0.6215,0.2069,0.8053,571,51,520,15967.9,0.0013153,"Based on the provided documentation context, there is no mention of `with` statements. Therefore, the provided context does not contain enough information to answer how Python `with` statements and `try/except` blocks work together. 
+
+However, regarding how `try/except` blocks handle opening and reading a file, the documentation provides the following pattern:
+
+```python
+try:
+    f = open('myfile.txt')
+    s = f.readline()
+    i = int(s.strip())
+except OSError as err:
+    print(""OS error:"", err)
+except ValueError:
+    print(""Could not convert data to an integer."")
+except Exception as err:
+    print(f""Unexpected {err=}, {type(err)=}"")
+    raise
+```
+
+Additionally, an optional `else` clause can be used following all `except` clauses to execute code (such as reading lines) only if the `try` clause does not raise an exception:
+
+```python
+for arg in sys.argv[1:]:
+    try:
+        f = open(arg, 'r')
+    except OSError:
+        print('cannot open', arg)
+    else:
+        print(arg, 'has', len(f.readlines()), 'lines')
+        f.close()
+```",0.0,0.5527,0.1782,0.1373,1.0,1228,952,276,13777.42,0.0009756,"Based on the provided documentation context, there is no mention of `with` statements. However, the documentation explains how `try` and `except` blocks work together to handle errors when reading a file or converting data. 
+
+According to the provided text:
+* A `try` statement starts by executing the `try` clause (such as opening a file or reading lines).
+* If an exception occurs (for example, an `OSError` if a file cannot be opened, or a `ValueError` during data conversion), the rest of the `try` clause is skipped.
+* If the exception type matches an exception named after an `except` keyword, that `except` clause is executed. For example:
+  ```python
+  try:
+      f = open('myfile.txt')
+      s = f.readline()
+      i = int(s.strip())
+  except OSError as err:
+      print(""OS error:"", err)
+  except ValueError:
+      print(""Could not convert data to an integer."")
+  ```
+* A `try` statement may also have an optional `else` clause (which must follow all `except` clauses) that executes if the `try` clause does not raise an exception, which is useful for code like reading lines and closing the file:
+  ```python
+  try:
+      f = open(arg, 'r')
+  except OSError:
+      print('cannot open', arg)
+  else:
+      print(arg, 'has', len(f.readlines()), 'lines')
+      f.close()
+  ```",0.5,0.5762,0.2114,0.4719,1.0,1515,1179,336,12901.91,0.0011937
+P006,Complex,Python,C0,"Here is how `asyncio.create_task()` and `await` work together for concurrency, and how `TaskGroup` provides a safer, modern alternative.
+
+---
+
+### 1. `asyncio.create_task()` and `await`
+
+*   **`asyncio.create_task(coro)`**: This function schedules a coroutine to run **concurrently** on the event loop immediately. It wraps the coroutine in an `asyncio.Task` (a subclass of `Future`) and returns that Task object. Execution of the current function continues immediately to the next line of code without waiting for the task to finish.
+*   **`await`**: This keyword pauses the execution of the current coroutine until the awaited object (like a Task) completes and yields its result. 
+
+#### How they work together:
+To run multiple coroutines concurrently, you ""fire off"" multiple tasks using `create_task()`, and then `await` them later.
+
+```python
+import asyncio
+
+
+async def fetch(id, delay):
+    await asyncio.sleep(delay)
+    return f""Data {id}""
+
+
+async def main():
+    # 1. Schedule both tasks to run concurrently
+    task1 = asyncio.create_task(fetch(1, 2))
+    task2 = asyncio.create_task(fetch(2, 1))
+
+    # 2. Do other work here if needed...
+
+    # 3. Await their completion to retrieve results
+    result1 = await task1
+    result2 = await task2
+    print(result1, result2)
+
+
+asyncio.run(main())
+```
+*Total runtime:* ~2 seconds (instead of 3), because `fetch(1)` and `fetch(2)` run simultaneously.
+
+---
+
+### 2. How `asyncio.TaskGroup` Differs
+
+Introduced in Python 3.11, `TaskGroup` is a context manager that provides structured concurrency. It manages a group of tasks much more safely than manual `create_task()` and `await` calls.
+
+#### Key Differences:
+
+1.  **Automatic Cleanup & Cancellation (Structured Concurrency):**
+    *   *Manual Tasks:* If an exception occurs *between* `create_task()` and `await`, or while awaiting multiple tasks, any uncompleted tasks continue running in the background (leaking tasks/resources) unless explicitly cancelled.
+    *   *TaskGroup:* If *any* task in a `TaskGroup` raises an exception, the group automatically **cancels all remaining running tasks** and waits for them to finish before propagating the exception out of the `asyncio.TaskGroup` block.
+
+2.  **Cleaner Syntax:**
+    *   *Manual Tasks:* Requires boilerplate `create_task()` calls followed by individual `await` statements (or `asyncio.gather()`).
+    *   *TaskGroup:* Uses a `async with` block. Tasks are created via `.create_task()` on the group itself, and you implicitly `await` the entire group at the end of the `with` block.
+
+#### Example using `TaskGroup`:
+
+```python
+import asyncio
+
+
+async def fetch(id, delay):
+    await asyncio.sleep(delay)
+    return f""Data {id}""
+
+
+async def main():
+    try:
+        async with asyncio.TaskGroup() as tg:
+            # Tasks are automatically awaited at the end of the 'async with' block
+            task1 = tg.create_task(fetch(1, 2))
+            task2 = tg.create_task(fetch(2, 1))
+
+        # Results are available immediately after the block exits successfully
+        print(task1.result(), task2.result())
+
+    except* Exception as eg:
+        # Python 3.11+ exception groups handle errors raised inside the group
+        print(f""An error occurred: {eg}"")
+
+
+asyncio.run(main())
+```
+
+### Summary Comparison
+
+| Feature | `create_task()` + `await` | `asyncio.TaskGroup` (Python 3.11+) |
+| :--- | :--- | :--- |
+| **Paradigm** | Unstructured concurrency | Structured concurrency |
+| **Exception Handling** | Manual; prone to orphaned background tasks | Automatic; cancels peers if one fails |
+| **Syntax** | Scatter-gather pattern | Context manager (`async with`) |
+| **Best Used For** | Dynamic, long-lived tasks | Scoped, batch concurrent operations |",1.0,0.8993,0.1768,0.8564,1023,52,971,12310.4,0.0024431,"Based on the provided documentation, `asyncio.create_task()` is used to wrap a coroutine and automatically schedule it to run concurrently (soon). For example:
+
+```python
+task = asyncio.create_task(nested())
+```
+
+The resulting `task` can then be awaited using `await` to wait until it is complete:
+
+```python
+await task
+```
+
+Regarding `TaskGroup`, the provided documentation does not contain any information about it. Therefore, I cannot explain how `TaskGroup` differs.",0.5,0.8605,0.3361,0.5475,1.0,988,880,108,1358.49,0.000534,"Based on the provided documentation:
+
+* **`asyncio.create_task()` and `await`**: 
+  When a coroutine is wrapped into a Task using `asyncio.create_task()`, it is automatically scheduled to run soon concurrently. To wait until the tasks are completed, you explicitly use `await` on each task object (e.g., `await task1` and `await task2`).
+
+* **`asyncio.TaskGroup`**: 
+  The `asyncio.TaskGroup` class provides a more modern alternative to `create_task()` (added in version 3.11). Instead of manually awaiting each task, you use it as an asynchronous context manager (`async with asyncio.TaskGroup() as tg:`), create tasks using `tg.create_task()`, and the `await` is **implicit** when the context manager exits.",1.0,0.8821,0.3057,0.8723,1.0,1500,1316,184,11562.34,0.0008548
+P007,General,PostgreSQL,C0,"### What is a Database Index in PostgreSQL?
+A database index in PostgreSQL is a separate, disk-based data structure (typically a B-tree by default) that points to the physical location of data in a table. Its primary purpose is to allow PostgreSQL to find and retrieve specific rows much faster than by scanning the entire table sequentially (a Sequential Scan). 
+
+Think of it like the index at the back of a textbook: instead of reading every page to find a specific topic, you look up the topic in the index and jump directly to the correct page.
+
+---
+
+### The General Trade-Off
+
+The fundamental trade-off of using indexes is **faster read performance at the expense of slower write performance and increased storage space.**
+
+1. **The Benefits (Reads):**
+   * **Speed:** Queries with `WHERE` clauses, `JOIN` conditions, and `ORDER BY` clauses execute significantly faster because PostgreSQL avoids scanning millions of unrelated rows.
+   * **Uniqueness:** Indexes can enforce constraints like `UNIQUE`, ensuring data integrity.
+
+2. **The Costs (Writes and Storage):**
+   * **Slower Writes (`INSERT`, `UPDATE`, `DELETE`):** Whenever data is modified, not only must the table be updated, but **every** index on that table must also be updated. An `INSERT` into a table with 5 indexes requires 6 separate disk writes.
+   * **Storage Overhead:** Indexes consume additional disk space. In some cases, the total size of the indexes for a table can exceed the size of the table itself.
+   * **Maintenance:** Indexes can become bloated over time, requiring periodic maintenance (e.g., `REINDEX` or `VACUUM`) to remain efficient.
+
+**Rule of Thumb:** Only create indexes for columns that are frequently queried, filtered, or joined, and avoid over-indexing tables that experience heavy write traffic.",1.0,0.886,0.1871,0.8553,434,43,391,11043.12,0.0009904,"Based on the provided documentation context:
+
+* **What an index is:** The provided text does not contain a specific definition of what a database index is, but it explains that indexes can be used to optimize queries containing `WHERE` or `JOIN` clauses of the form `indexed-column indexable-operator comparison-value`. Additionally, PostgreSQL provides several index types (B-tree, Hash, GiST, SP-GiST, GIN, BRIN, and the extension `bloom`), with B-trees created by default. Creating an index can take a long time, and indexes must be kept synchronized with the table after they are created.
+* **The trade-off:** Keeping an index synchronized with the table adds overhead to data manipulation operations (`INSERT`, `UPDATE`, `DELETE`). Additionally, indexes can prevent the creation of heap-only tuples. Therefore, indexes that are seldom or never used in queries should be removed.",1.0,0.8268,0.1977,0.845,1.0,932,743,189,14090.39,0.0006954,"Based on the provided documentation:
+
+* **What an index is / how it is used:** PostgreSQL indexes can be used to optimize queries containing one or more `WHERE` or `JOIN` clauses of the form `indexed-column indexable-operator comparison-value`, where `indexed-column` is the column or expression the index is defined on, `indexable-operator` is a member of the index's operator class, and `comparison-value` is a non-volatile expression that does not reference the index's table. PostgreSQL provides several index types (B-tree, Hash, GiST, SP-GiST, GIN, BRIN, and the extension `bloom`), which use different algorithms best suited to different types of indexable clauses (with B-tree being the default).
+* **The general trade-off:** After an index is created, the system has to keep it synchronized with the table, which **adds overhead to data manipulation operations** (writes like `INSERT`, `UPDATE`, and `DELETE`). Additionally, indexes can **prevent the creation of heap-only tuples**, and creating an index on a large table can take a long time (blocking writes while the index build is finished, unless built concurrently). Because of these overheads, indexes that are seldom or never used in queries should be removed.",1.0,0.7984,0.1304,0.8292,1.0,1244,972,272,19596.71,0.0009716
+P008,Direct Factual,PostgreSQL,C0,"By default, `CREATE INDEX` creates a **B-tree** index in PostgreSQL. 
+
+The `USING` keyword selects a different index type. 
+
+**Syntax example:**
+```sql
+CREATE INDEX idx_name ON table_name USING hash (column_name);
+```
+
+Other available index types include `hash`, `gist`, `gin`, `spgist`, and `brin`.",1.0,0.8673,0.5946,0.9127,127,44,83,10916.8,0.0002207,"Based on the provided documentation, PostgreSQL creates **B-tree** indexes by default. 
+
+To select a different index type, you use the keyword **`USING`** followed by the index type name.",1.0,0.7801,0.5161,0.8834,1.0,786,744,42,9320.82,0.0003282,"Based on the provided documentation:
+
+* **Default index type:** PostgreSQL creates **B-tree** indexes by default.
+* **Keyword to select a different index type:** The keyword **`USING`** followed by the index type name is used to select a different index type (for example, `USING HASH`).",1.0,0.7928,0.5263,0.8875,1.0,983,918,65,12957.65,0.0004379
+P009,Direct Factual,PostgreSQL,C0,"### 1. Distinct Internally Implemented Isolation Levels
+
+PostgreSQL officially defines the standard four SQL isolation levels, but internally, **only three distinct isolation mechanisms** are implemented:
+
+1. **Read Committed**
+2. **Repeatable Read**
+3. **Serializable**
+
+#### How ""Read Uncommitted"" Behaves:
+PostgreSQL's **Read Uncommitted** level is internally mapped to and behaves identically to **Read Committed**. 
+
+* **Why?** In PostgreSQL's Multi-Version Concurrency Control (MVCC) architecture, readers do not block writers and writers do not block readers. Because dirty reads are prevented by design (a transaction can only see data committed *before* it began), it is impossible to truly read uncommitted data in the way the standard defines. 
+* Providing Read Committed as the fallback is standard SQL-compliant behavior, as the SQL standard allows an isolation level to be *stricter* than requested.",1.0,0.8746,0.3097,0.8714,243,46,197,6552.87,0.0005063,"Based on the provided documentation:
+
+* **Number of distinct isolation levels internally implemented:** Only three distinct isolation levels are internally implemented in PostgreSQL, even though you can request any of the four standard transaction isolation levels (Passage 1).
+* **Behavior of Read Uncommitted:** PostgreSQL's Read Uncommitted mode behaves like Read Committed (Passage 1).",1.0,0.9254,0.425,0.8988,1.0,716,643,73,9422.35,0.0003754,"Based on the provided documentation:
+
+* **Number of distinct internally implemented isolation levels:** Only three distinct isolation levels are implemented internally (even though you can request any of the four standard isolation levels).
+* **Behavior of Read Uncommitted:** PostgreSQL's Read Uncommitted mode behaves like Read Committed.",1.0,0.9328,0.411,0.8982,1.0,906,846,60,7580.81,0.0004038
+P010,Direct Factual,PostgreSQL,C0,"In PostgreSQL, a **`UNIQUE` constraint treats `NULL` values as distinct from one another**. 
+
+By default, multiple rows are allowed to contain `NULL` in the constrained column(s). PostgreSQL follows the SQL standard in this regard: `NULL` represents an unknown value, and under SQL three-valued logic, two unknown values (`NULL = NULL`) are not considered equal.
+
+### Example:
+If you have a table:
+```sql
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    email VARCHAR(255) UNIQUE
+);
+```
+
+Inserting the following rows will **succeed**:
+```sql
+INSERT INTO users (email) VALUES ('test@example.com');
+INSERT INTO users (email) VALUES (NULL);
+INSERT INTO users (email) VALUES (NULL); -- Allowed!
+```
+The table will successfully hold multiple `NULL` entries in the `email` column, but it will still reject duplicate non-null values (e.g., inserting another `'test@example.com'` will throw a unique violation error).
+
+---
+
+### How to treat `NULL` as a duplicate (Unique Index with `NULLS NOT DISTINCT`)
+If you want to ensure that `NULL` is treated as a duplicate value—meaning **only one `NULL` is allowed** in the column—you have two options depending on your PostgreSQL version:
+
+1. **PostgreSQL 15 and newer:** Use the `NULLS NOT DISTINCT` modifier:
+   ```sql
+   CREATE TABLE users (
+       id SERIAL PRIMARY KEY,
+       email VARCHAR(255),
+       UNIQUE NULLS NOT DISTINCT (email)
+   );
+   ```
+
+2. **PostgreSQL 14 and older:** Create a unique partial index using `COALESCE` or a `WHERE` clause:
+   ```sql
+   CREATE UNIQUE INDEX users_email_idx ON users (email) WHERE email IS NOT NULL;
+   ```",1.0,0.7601,0.1894,0.8304,451,42,409,10259.71,0.0010351,"Based on the provided documentation, by default, two null values are not considered equal in a unique constraint comparison. This means that even in the presence of a unique constraint, it is possible to store duplicate rows that contain a null value in at least one of the constrained columns.",1.0,0.8645,0.481,0.8951,1.0,727,672,55,51582.09,0.0003391,"By default, two null values are not considered equal in a unique constraint comparison. This means that even in the presence of a unique constraint, it is possible to store duplicate rows that contain a null value in at least one of the constrained columns.",1.0,0.8572,0.5135,0.8985,1.0,888,839,49,2419.41,0.0003742
+P011,Complex,PostgreSQL,C0,"PostgreSQL uses primary keys, foreign keys, and CHECK constraints together to enforce **relational data integrity** at the database level, ensuring that data remains accurate, consistent, and logically valid across multiple related tables. 
+
+Here is how they work together:
+
+### 1. Primary Keys (Entity Integrity)
+* **What it does:** Uniquely identifies each row in a table. It is a combination of `NOT NULL` and `UNIQUE` constraints.
+* **Role in the system:** Acts as the definitive anchor point for a table. Without a primary key, other tables cannot reliably reference specific rows.
+
+### 2. Foreign Keys (Referential Integrity)
+* **What it does:** Ensures that a value in one table (the child) matches a valid primary (or unique) key in another table (the parent).
+* **Role in the system:** Links related tables together. When a foreign key is defined, PostgreSQL automatically enforces that:
+  * You cannot insert a child record with a foreign key value that does not exist in the parent table (preventing ""orphan"" records).
+  * Depending on the defined rules (`ON DELETE CASCADE`, `ON DELETE RESTRICT`, etc.), updates or deletions in the parent table are managed safely so links aren't broken.
+
+### 3. CHECK Constraints (Domain/Business Logic Integrity)
+* **What it does:** Restricts the values that can be placed in a column based on a boolean expression (e.g., `price > 0`, `end_date > start_date`).
+* **Role in the system:** While primary and foreign keys govern *relationships and uniqueness*, CHECK constraints govern the *validity of the data itself* within those rows.
+
+---
+
+### How They Work Together: A Practical Example
+
+Consider an e-commerce system with three related tables: `customers`, `orders`, and `order_items`.
+
+1. **Primary Keys** establish the identity of each entity:
+   * `customers.customer_id` (PK)
+   * `orders.order_id` (PK)
+   * `order_items.item_id` (PK)
+
+2. **Foreign Keys** establish the relationship between entities:
+   * `orders.customer_id` references `customers.customer_id` (Ensures an order can only be placed by an existing customer).
+   * `order_items.order_id` references `orders.order_id` (Ensures line items belong to a valid order).
+
+3. **CHECK Constraints** enforce business rules on the data within and across these relationships:
+   * `customers`: `CHECK (email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')` (Ensures valid email format).
+   * `orders`: `CHECK (order_status IN ('pending', 'shipped', 'delivered'))` (Restricts status values).
+   * `order_items`: `CHECK (quantity > 0 AND unit_price >= 0)` (Prevents illogical inventory data).
+
+### Summary of Enforcement
+When a transaction occurs (e.g., inserting an order item), PostgreSQL evaluates the constraints in a specific logical order:
+1. **CHECK constraints** are evaluated to ensure the raw data values are logically valid.
+2. **Primary and Unique keys** are checked to prevent duplicate identifiers.
+3. **Foreign keys** are checked to verify that the referenced parent records actually exist.
+
+If **any** of these checks fail, PostgreSQL aborts the entire transaction, rolling back any changes and guaranteeing that the relational database state remains uncorrupted.",1.0,0.77,0.191,0.8327,820,46,774,15687.45,0.0019488,"Based on the provided documentation, PostgreSQL does not support `CHECK` constraints that reference table data other than the new or updated row being checked (i.e., they cannot reliably enforce cross-row or cross-table restrictions). Instead, the documentation specifies that you should use **`UNIQUE`**, **`EXCLUDE`**, or **`FOREIGN KEY`** constraints to express cross-row and cross-table restrictions. 
+
+Additionally, regarding the syntax and enforcement of constraints:
+* **Check Constraints:** The SQL standard restricts column `CHECK` constraints to only refer to the column they apply to, and table `CHECK` constraints to multiple columns. However, PostgreSQL does not enforce this restriction and treats column and table check constraints alike. PostgreSQL also assumes that `CHECK` constraints are immutable (always giving the same result for the same input row), which is why they are only examined when rows are inserted or updated.
+* **Foreign Key Constraints:** PostgreSQL allows foreign key constraints to reference columns of a unique index instead of columns of a primary key or unique constraint (which is a PostgreSQL extension). They also support specifying column lists in the `SET DEFAULT` and `SET NULL` foreign key actions as an extension.",0.25,0.6603,0.2204,0.3276,1.0,829,585,244,6995.46,0.0007855,"Based on the provided documentation:
+
+*   **Primary Keys:** A `PRIMARY KEY` constraint enforces the same data constraints as a combination of `UNIQUE` and `NOT NULL` (requiring a set of columns to uniquely identify rows). Declaring a primary key defines the default target column(s) for foreign keys referencing its table and provides metadata that other tables can rely on as a unique identifier for rows. Adding a primary key automatically creates a unique btree index (or GiST if `WITHOUT OVERLAPS` was specified). 
+*   **Foreign Keys:** A foreign key constraint specifies that the values in a column or group of columns must match the values appearing in some row of another table, maintaining *referential integrity* between two related tables. It relies on target columns defined by constraints such as a primary key (or, as a PostgreSQL extension, columns of a unique index instead of columns of a primary key or unique constraint).
+*   **Check Constraints:** Check constraints validate data conditions. While the SQL standard restricts column check constraints to referring only to the single column they apply to, PostgreSQL treats column and table check constraints alike and does not enforce this restriction. However, PostgreSQL **does not support** check constraints that reference table data other than the new or updated row being checked, as this cannot guarantee the database will not reach a false state due to subsequent changes in other rows. For cross-row and cross-table restrictions, the documentation recommends using `UNIQUE`, `EXCLUDE`, or `FOREIGN KEY` constraints instead.",1.0,0.8198,0.2632,0.8534,1.0,1116,804,312,4498.95,0.0010212
+P012,Complex,PostgreSQL,C0,"In PostgreSQL, both the **Repeatable Read** and **Serializable** isolation levels prevent standard SQL concurrency anomalies (Dirty Reads, Non-Repeatable Reads, and Phantoms). However, they differ fundamentally in how they handle data consistency and concurrency, leading to different allowed anomalies and retry requirements.
+
+Here is a comparison of the two:
+
+### 1. Allowed Anomalies
+
+*   **Repeatable Read:**
+    *   *Allowed:* **Serialization Anomalies**, specifically **Write Skew**. 
+    *   *Explanation:* Repeatable Read in PostgreSQL uses **Snapshot Isolation**. A transaction reads data as of the moment it began. It will not see changes committed by other transactions after its start. However, if two concurrent transactions read overlapping sets of data and make disjoint updates based on those reads (e.g., modifying different rows based on a shared constraint), PostgreSQL's Repeatable Read engine may allow both to commit, violating global database invariants (Write Skew).
+    *   *Prevented:* Dirty Reads, Non-Repeatable Reads, Phantom Reads.
+
+*   **Serializable:**
+    *   *Allowed:* **None.** 
+    *   *Explanation:* PostgreSQL implements Serializable isolation using **SSI (Serializable Snapshot Isolation)**. It monitors dependencies between concurrent transactions at the storage engine level. If it detects a dangerous structure of dependencies (a ""cycle"" in reads and writes that could lead to an anomaly like Write Skew), it aborts one of the transactions to guarantee true serial execution equivalence.
+
+---
+
+### 2. Application Retry Requirements
+
+*   **Repeatable Read:**
+    *   *Retry Requirement:* **Low / Rare.**
+    *   *Explanation:* Applications using Repeatable Read generally only need to handle standard database errors such as unique constraint violations, deadlock aborts (`40P01`), or explicit serialization failures if manually triggered. Write skew anomalies will occur silently without throwing an error, meaning data corruption is possible if the application logic relies on cross-row constraints without explicit locking (`SELECT ... FOR UPDATE`).
+
+*   **Serializable:**
+    *   *Retry Requirement:* **High / Mandatory.**
+    *   *Explanation:* Because SSI aggressively aborts transactions to prevent serialization anomalies (throwing error code `40001` - *serialization_failure*), **applications must implement retry logic**. Any transaction that performs reads and conditional writes under Serializable isolation must be wrapped in a retry loop to catch these aborts and re-execute the transaction from the beginning.
+
+---
+
+### Summary Table
+
+| Feature | Repeatable Read (Snapshot Isolation) | Serializable (SSI) |
+| :--- | :--- | :--- |
+| **Primary Mechanism** | MVCC Point-in-Time Snapshot | MVCC + Dependency Tracking (SSI) |
+| **Prevents Phantoms?** | Yes | Yes |
+| **Prevents Write Skew?** | No | Yes |
+| **Application Retries Needed?** | Only for Deadlocks / Constraints | **Mandatory** (for `40001` aborts) |
+| **Concurrency / Performance** | High | Lower (due to overhead and aborts) |",1.0,0.8734,0.1343,0.8448,698,43,655,12264.54,0.0016504,"Based on the provided documentation:
+
+* **Application Retry Requirements:** Applications using *both* the Repeatable Read and Serializable isolation levels must be prepared to retry transactions due to serialization failures. 
+* **Allowed Anomalies / Behavior:** 
+  * The **Serializable** isolation level provides the strictest transaction isolation by emulating serial transaction execution for all committed transactions (as if they were executed one after another). It works ""exactly the same as Repeatable Read except that it also monitors for conditions which could make execution of a concurrent set of serializable transactions behave in a manner inconsistent with all possible serial (one at a time) executions of those transactions.""
+  * Regarding **Repeatable Read**, the documentation notes that PostgreSQL's implementation does not allow phantom reads. (Note: Prior to PostgreSQL version 9.1, requesting the Serializable level provided the behavior now found in Repeatable Read).",1.0,0.8574,0.2472,0.8586,1.0,700,520,180,8885.56,0.000606,"Based on the provided documentation:
+
+*   **Allowed Anomalies:** 
+    *   **Repeatable Read:** According to Table 13.1, Dirty Reads, Nonrepeatable Reads, and Phantom Reads are **not possible**. Serialization Anomalies are **possible**. (Note: While the standard allows phantom reads at this level, PostgreSQL's implementation does not allow them).
+    *   **Serializable:** According to Table 13.1, none of the listed anomalies are possible: Dirty Reads, Nonrepeatable Reads, Phantom Reads, and Serialization Anomalies are **all not possible**.
+*   **Application Retry Requirements:** Both levels have the same requirement. Applications using either the Repeatable Read level or the Serializable level ""must be prepared to retry transactions due to serialization failures"" (Passage 3).",1.0,0.814,0.3129,0.8597,0.75,869,701,168,2788.38,0.0006303
+P013,General,Git,C0,"The primary purpose of **`git branch`** in Git development workflows is to **isolate changes**. 
+
+Branches allow developers to diverge from the main codebase (usually `main` or `master`) to work on features, bug fixes, or experiments without affecting the stability of the production-ready code.
+
+Specifically, branches serve the following purposes in a workflow:
+
+1. **Isolation:** Changes made on one branch do not impact other branches until explicitly merged. This prevents unfinished or broken code from breaking the main application.
+2. **Parallel Development:** Multiple developers (or a single developer) can work on different features or fixes simultaneously without interfering with each other's work.
+3. **Context Switching:** Developers can easily switch back and forth between different tasks (e.g., pausing a new feature to hotfix a production bug) by jumping between branches.
+4. **Code Review & Collaboration:** Branches can be pushed to remote repositories (like GitHub or GitLab) to share work with team members and facilitate Pull Requests (PRs) or Merge Requests (MRs) for code review before integration.
+5. **Experimentation:** They provide a ""safe sandbox"" to try out new ideas or technologies; if the experiment fails, the branch can simply be deleted without consequence. 
+
+In summary, branches enable a non-linear, collaborative development process where code can be safely written, tested, reviewed, and integrated.",1.0,0.7918,0.1021,0.8237,325,36,289,4160.45,0.0007333,"Based on the provided documentation context, `git branch` is used for the following purposes:
+
+* **Listing branches:** If `--list` is given, or if there are no non-option arguments, existing branches are listed (with the current branch highlighted in green and marked with an asterisk, and branches checked out in linked worktrees highlighted in cyan and marked with a plus sign). Option `-r` lists remote-tracking branches, and option `-a` shows both local and remote branches.
+* **Copying branches:** Using `git branch (-c | -C) [<old-branch>] <new-branch>` to copy a branch.
+* **Deleting branches:** Using `git branch (-d | -D) [-r] <branch-name>…` to delete branches.
+* **Editing descriptions:** Using `git branch --edit-description [<branch-name>]`.
+* **Deleting merged branches:** Using `git branch [--dry-run] (--delete-merged <pattern>)`.
+* **Setting up tracking automatically:** When configured or used with options like `--track` and `--no-track`, it can set up new branches so that `git-pull` will appropriately merge from the starting point branch.",1.0,0.6297,0.0894,0.7893,1.0,1124,873,251,4027.0,0.0008894,"Based on the provided documentation, `git branch` serves several purposes in Git development workflows:
+
+* **Listing, highlighting, and marking branches:** When used with `--list` or with no non-option arguments, it lists existing branches, highlighting the current branch in green with an asterisk, and highlighting branches checked out in linked worktrees in cyan with a plus sign (Passage 2). It can also list remote-tracking branches using `-r` or both local and remote branches using `-a` (Passage 2).
+* **Creating and setting up tracking:** It can be used to create new branches (e.g., `git branch my2.6.14 v2.6.14` as seen in Passage 1). Using `-t` or `--track` when creating a new branch sets up `branch.<name>.remote` and `branch.<name>.merge` configuration entries to establish upstream tracking (Passage 4).
+* **Copying or renaming branches:** It can copy or rename branches using `git branch (-c | -C) [<old-branch>] <new-branch>` (Passage 2).
+* **Deleting branches:** It can delete branches using `git branch (-d | -D) [-r] <branch-name>…​` (Passage 2). It also supports deleting merged branches via `--delete-merged` (Passage 2).
+* **Managing branch descriptions:** Branch descriptions can be edited using `git branch --edit-description [<branch-name>]` (Passage 1, Passage 2). These descriptions are automatically added to `format-patch` cover letters or `request-pull` summaries (Passage 1).",1.0,0.6292,0.0844,0.7885,1.0,1492,1138,354,11879.18,0.0012264
+P014,General,Git,C0,"At a high level, both **`git merge`** and **`git rebase`** are used to integrate changes from one branch into another, but they handle the project history very differently:
+
+*   **`git merge` (Preserves History):** 
+    It combines the branches by creating a new **""merge commit""** on the target branch. This explicitly records *when* the branches were joined and preserves the exact historical timeline of both branches. 
+    * *Analogy:* Combining two lanes of traffic into one by explicitly showing where they merged.
+
+*   **`git rebase` (Rewrites History):** 
+    It takes the commits from your current branch and **moves (or replays)** them on top of the tip of the target branch. This linearizes the history, making it look as though you developed your feature directly from the latest code, entirely avoiding merge commits.
+    * *Analogy:* Lifting your car up and placing it at the front of the traffic line as if you were always there first.
+
+### Summary Rule of Thumb
+* Use **`git merge`** for public/shared branches where preserving the exact history matters.
+* Use **`git rebase`** for local/private feature branches to keep your personal commit history clean and linear before merging. (Never rebase public shared branches like `main`).",1.0,0.8131,0.1674,0.8377,324,40,284,9826.72,0.000722,"Based on the provided documentation context, there is no description of the difference between `git merge` and `git rebase` at a high level. 
+
+The context only discusses the two primary backends of `git rebase` (`apply` and `merge`), incompatible options for `git rebase`, behavioral differences between those two backends (such as how they handle empty commits, reflogs, progress/error messages, and state directories), and rebasing merges.",0.0,0.836,0.1961,0.1966,1.0,810,715,95,19742.4,0.000452,"Based on the provided documentation context, there is no mention of a high-level difference between `git merge` and `git rebase`. The text only discusses behavioral differences between the two backends of `git rebase` (`apply` and `merge`) and configuration options for `git branch`. Therefore, the provided context does not contain enough information to answer your question.",0.0,0.8126,0.1935,0.1916,1.0,1097,1022,75,3481.23,0.0004941
+P015,Direct Factual,Git,C0,"When no mode flag is given, the default mode of `git reset` is **`--mixed`**.
+
+Here is what it changes versus what it leaves unchanged:
+
+### **Changed (Reset):**
+1. **HEAD:** It points the HEAD commit to the specified commit (moving the branch pointer).
+2. **The Index (Staging Area):** It updates the index to match the specified commit. Staged changes are undone (they become unstaged).
+
+### **Unchanged (Left Intouched):**
+1. **The Working Directory:** Your actual files on disk remain completely untouched. Any modifications you made to your files stay right where they are (though they will now show up as ""unstaged changes"" or ""not staged for commit"").",1.0,0.7001,0.3206,0.8381,204,48,156,9909.7,0.0004044,"Based on the provided documentation, when you specify files, directories, or pass `--patch` (or when no mode flag like `--soft`, `--mixed`, `--hard`, `--merge`, or `--keep` is used with a `<pathspec>`), `git reset` updates only the index (the staged version of the specified files) to the version from the given commit or tree (which defaults to `HEAD`). 
+
+* **What it changes:** It updates the index / staged version of the specified files (or modifies the index using chosen changes when using `--patch`).
+* **What it leaves unchanged:** It does **not** update `HEAD` or the working tree files.",0.0,0.6172,0.281,0.1656,0.5,1109,971,138,5636.68,0.0006363,"Based on the provided documentation, the default mode of `git reset` when no mode flag is given is `--mixed`. 
+
+Under the `--mixed` mode:
+* **What it changes:** It updates the index to match the new `HEAD` (so nothing will be staged).
+* **What it leaves unchanged:** It leaves your working directory unchanged.",1.0,0.6479,0.3846,0.8373,1.0,1242,1169,73,12059.93,0.0005332
+P016,Direct Factual,Git,C0,"When you run `git reset --soft <commit>`:
+
+*   **HEAD:** Moves to point to the specified `<commit>`.
+*   **The Index (Staging Area):** Remains **unchanged**. It still contains the exact same snapshot of files as it did before the command was run.
+*   **The Working Directory:** Remains **unchanged**. Your files are untouched.
+
+**Effect:** This command effectively undoes commits while keeping all your changed files staged and ready to be committed again.",1.0,0.8195,0.3226,0.8623,150,45,105,1292.12,0.000276,"Based on the provided documentation:
+
+* **HEAD:** `git reset [<mode>] <commit>` changes which commit 
+  `HEAD` points to. (For example, `git reset --soft HEAD~5` moves `HEAD` back by 5 commits).
+* **The Index:** The provided context does not explicitly detail the exact state of the index for the `--soft` mode specifically (other than noting that `--hard` updates the index to match the new `HEAD`, and `--merge` resets the index). 
+* **Working Tree:** Changes in the working tree are left untouched (as explicitly stated in the example: `git reset --soft HEAD~5; git commit` ""works even with changes in the working tree, which are left untouched"").",0.75,0.8206,0.2636,0.6912,0.8,1074,918,156,5836.34,0.0006654,"Based on the provided documentation, when using `git reset --soft` (where `<commit>` defaults to `HEAD` if not specified):
+
+* **HEAD:** The current branch head (`HEAD`) is set to point at `<commit>` (and `ORIG_HEAD` is set to the tip of the current branch before the operation).
+* **Index:** The index is left **unchanged**.
+* **Working directory / working tree:** The working tree files are left **unchanged** (untouched).",1.0,0.8707,0.3371,0.8747,1.0,1152,1048,104,9212.22,0.0005744
+P017,Complex,Git,C0,"`git` handles these two scenarios very differently: one is a simple pointer update, while the other requires manual intervention to resolve conflicting changes.
+
+---
+
+### 1. Fast-Forward Situation
+
+A fast-forward merge occurs when the current branch (`HEAD`) is an ancestor of the branch being merged. No new commits have been made on the current branch since the branches diverged.
+
+*   **How Git handles it:**
+    1.  Git recognizes that the target branch's history is a direct linear extension of the current branch.
+    2.  Instead of creating a new ""merge commit,"" Git simply moves the pointer of the current branch forward to point at the tip of the merged branch.
+    3.  The working directory and staging area are updated to match that target commit.
+*   **Result:** A clean, linear history with no extra merge commits. (You can force a merge commit anyway using `git merge --no-ff`).
+
+---
+
+### 2. Diverged Histories with Conflicting Edits
+
+This occurs when both the current branch and the branch being merged have new, separate commits, and both branches modified the **exact same lines** in the same file differently.
+
+*   **How Git handles it:**
+    1.  **Automatic Merge Attempt:** Git performs a three-way merge using the common ancestor commit and the tips of both branches. It successfully merges non-conflicting changes automatically.
+    2.  **Conflict Detection:** When it encounters the same lines modified differently, it stops the merge process and marks the file as having a conflict.
+    3.  **Conflict Markers:** Git injects standard conflict markers into the affected file(s) to show both versions:
+        ```text
+        <<<<<<< HEAD
+        Code from your current branch.
+        =======
+        Code from the branch you are merging.
+        >>>>>>> branch-name
+        ```
+    4.  **User Intervention Required:** Git pauses the merge (leaving the repo in a `MERGING` state). You must:
+        *   Open the file and manually edit it to keep the desired code and remove the conflict markers.
+        *   Stage the resolved file using `git add <file>`.
+        *   Complete the merge by running `git commit` (Git will automatically generate a merge commit message).
+*   **Result:** A non-linear history (a merge commit with two parents) that explicitly records the convergence of the two diverged paths.",1.0,0.8664,0.2598,0.8622,562,46,516,11542.86,0.0013038,"Based on the provided documentation context:
+
+* **Diverged histories:** The `git merge` command is described as incorporating ""changes from the named commits (since the time their histories diverged from the current branch) into the current branch."" When conflicts occur (such as textual conflicts from changes on the same lines), you can work through them using tools like:
+  * `git mergetool` to launch a graphical mergetool.
+  * `git diff` to show a three-way diff highlighting changes from both `HEAD` and `MERGE_HEAD`.
+  * `git diff AUTO_MERGE` to show changes made so far to resolve textual conflicts.
+  * `git log --merge -p <path>` to show diffs for the `HEAD` version and then the `MERGE_HEAD` version.
+  * `git show :1:filename` (common ancestor), `git show :2:filename` (`HEAD` version), and `git show :3:filename` (`MERGE_HEAD`).
+  * After resolving conflicts and adding them to the index, you use `git commit` or `git merge --continue` to seal the deal.
+
+The provided documentation context **does not contain enough information** to explain how `git merge` handles a fast-forward situation.",0.5,0.7495,0.3596,0.5289,1.0,1219,945,274,12552.76,0.0009685,"Based on the provided documentation:
+
+*   **Fast-forward situation:** A fast-forward merge occurs when the current branch head is an ancestor of the named commit (which is the most common case). 
+*   **Diverged histories with conflicting edits (when it is not obvious how to reconcile changes):**
+    *   The `HEAD` pointer stays the same.
+    *   The `MERGE_HEAD` ref is set to point to the other branch head.
+    *   Paths that merged cleanly are updated in both the index file and your working tree.
+    *   For conflicting paths, the index file records up to three versions: 
+        *   **Stage 1:** stores the version from the common ancestor.
+        *   **Stage 2:** stores the version from `HEAD`.
+        *   **Stage 3:** stores the version from `MERGE_HEAD`.
+        (These stages can be inspected using `git ls-files -u`).
+    *   The working tree files contain the result of the merge operation (i.e., 3-way merge results with familiar conflict markers like `<<<<`, `===`, `>>>>`).
+    *   A ref named `AUTO_MERGE` is written, pointing to a tree corresponding to the current content of the working tree (including conflict markers for textual conflicts). Note that this ref is only written when the default `ort` merge strategy is used.",1.0,0.7603,0.3252,0.8508,1.0,1401,1099,302,10076.18,0.0010847
+P018,Complex,Git,C0,"When a conflict occurs during a `git rebase`, Git pauses the rebase process at the current commit, marks the conflicting files with conflict markers, and waits for the developer to resolve the issues.
+
+Here are the commands a developer can use to proceed, skip, or cancel the rebase:
+
+### 1. To Proceed (Continue)
+After manually resolving the conflicts in the affected files, stage the resolved files and resume the rebase:
+```bash
+git add <resolved-file>
+git rebase --continue
+```
+*Note: You do not need to create a new commit; `git rebase --continue` will use your staged changes to finish the current commit and move to the next one.*
+
+### 2. To Skip
+If a specific commit's changes are no longer needed or are causing unresolvable conflicts, you can drop that entire commit from the rebase:
+```bash
+git rebase --skip
+```
+
+### 3. To Cancel (Abort)
+If the rebase gets too messy and you want to completely stop the process and return your repository to the exact state it was in before `git rebase` was started:
+```bash
+git rebase --abort
+```",1.0,0.7775,0.3882,0.8637,304,50,254,3412.15,0.00065,"Based on the provided documentation:
+
+* **What happens when a conflict occurs:** 
+  * The rebase stops and asks the user to resolve the conflict (Passage 1 & 2). 
+  * If using the `merge` backend, after conflicts are resolved and the user runs `git rebase --continue`, the rebase will open an editor and ask the user to update the commit message (Passage 1). (In contrast, the `apply` backend blindly applies the original commit message).
+  * Alternatively, `git rebase` will stop when ""pick"" has been replaced with ""edit"" or when a command fails due to merge errors (Passage 3).
+
+* **Commands a developer can use to proceed, skip, or cancel:**
+  * **Proceed:** After resolving all conflicts (and adding files with `add <filename>` if needed), continue the rebasing process with **`git rebase --continue`** (Passage 2).
+  * **Skip:** Skip the commit that caused the merge conflict using **`git rebase --skip`** (Passage 2).
+  * **Cancel (Abort):** Stop the `git rebase` and return your branch to its original state using **`git rebase --abort`** (Passage 2).",1.0,0.8102,0.4324,0.8769,1.0,1106,832,274,2807.72,0.0009346,"Based on the provided documentation:
+
+**What happens when a conflict occurs:**
+* `git rebase` will stop at the first problematic commit, leave conflict markers (`<<<<<<`), and ask the user to resolve the conflict. 
+* If a conflict occurs while rebasing using the `merge` backend, after the conflicts are resolved and the user runs `git rebase --continue`, the rebase will open an editor and ask the user to update the commit message.
+
+**Commands a developer can use:**
+* **To proceed/continue:** After resolving the conflicts and marking them as resolved (using `git add <filename>`), continue the rebasing process with:
+  `git rebase --continue`
+* **To skip:** Skip the commit that caused the merge conflict with:
+  `git rebase --skip`
+* **To cancel/abort:** Stop the `git rebase` and return your branch to its original state with:
+  `git rebase --abort`",1.0,0.8626,0.5208,0.9006,1.0,1309,1104,205,10814.73,0.0008437
+P019,General,FastAPI,C0,"**Dependency Injection (DI)** in FastAPI is a built-in programming pattern used to manage code dependencies—such as database connections, security authentication, configuration settings, or common validation logic—by having FastAPI automatically provide them to your path operation functions.
+
+In FastAPI, dependency injection is primarily implemented using the `Depends` class.
+
+---
+
+### How It Works
+
+A ""dependency"" is simply a function (or callable class) that takes the same parameters as a path operation function. FastAPI handles calling these functions, resolving *their* dependencies recursively, and injecting the results into your main endpoint.
+
+```python
+from fastapi import Depends, FastAPI
+
+app = FastAPI()
+
+
+# 1. Define the dependency
+def get_query_token(token: str = ""default""):
+    return {""token"": token}
+
+
+# 2. Inject it using Depends()
+@app.items(""/"")
+def read_items(db_session=Depends(get_query_token)):
+    return {""message"": ""Success"", ""db_session"": db_session}
+```
+
+---
+
+### Why is it useful in API development?
+
+FastAPI's DI system is a core pillar of the framework, offering several major advantages:
+
+#### 1. Code Reusability
+You write logic once (e.g., pagination parameters, database session management, or rate limiting) and inject it across dozens or hundreds of different endpoints without duplicating code.
+
+#### 2. Separation of Concerns
+Endpoints should focus on handling HTTP requests and returning responses. DI allows you to offload business logic, database queries, and security checks to separate, modular functions.
+
+#### 3. Simplified Testing and Mocking
+Because dependencies are isolated functions, you can easily override them during testing. For example, you can swap out a production database dependency for an in-memory test database using FastAPI's `app.dependency_overrides`.
+
+#### 4. Automatic Request Validation and Documentation
+Dependencies can accept query parameters, headers, cookies, and body data. FastAPI automatically validates this data and includes it in the interactive OpenAPI documentation (Swagger UI).
+
+#### 5. Efficient Resource Management (Cleanup)
+Dependencies support Python's `yield` statement. This allows you to execute setup code before the request and teardown code (like closing database connections or file handles) *after* the request finishes, even if an exception occurs.
+
+```python
+# Example of a resource management dependency
+def get_db():
+    db = create_database_session()
+    try:
+        yield db  # Injected into the endpoint
+    finally:
+        db.close()  # Executed after the request completes
+```",1.0,0.8003,0.1117,0.8268,593,40,553,14055.82,0.0013945,"Based on the provided documentation:
+
+**What is Dependency Injection in FastAPI?**
+Dependency Injection means that your code (specifically, your path operation functions) can declare things that it requires to work and use, which are called ""dependencies."" FastAPI then takes care of doing whatever is needed to provide your code with those needed dependencies (i.e., ""injecting"" the dependencies) and executing them before your path operation function. 
+
+**Why is it useful in API development?**
+It is very useful when you need to:
+* Have shared logic (the same code logic again and again).",0.75,0.9104,0.2258,0.7034,1.0,827,705,122,6187.44,0.0005165,"Based on the provided official documentation:
+
+**What is Dependency Injection:**
+""Dependency Injection"" means that your code (specifically, your path operation functions) can declare things that it requires to work and use, which are called ""dependencies"". The system (FastAPI) then takes care of doing whatever is needed to provide your code with those needed dependencies (""inject"" the dependencies). 
+
+A dependency itself is ""just a function that can take all the same parameters that a path operation function can take."" You can also tell FastAPI that your path operation function ""depends"" on something else that should be executed *before* your path operation function, and FastAPI will take care of executing it and injecting the results.
+
+**Why it is useful in API development:**
+It is very useful when you need to:
+* Have shared logic (the same code logic again and again).
+* Share database connections.
+* Enforce security, authentication, role requirements, etc.
+* Minimize code repetition.
+* Integrate other components, integrations, and interactions (such as relational databases, NoSQL databases, external packages, and external APIs) with FastAPI in a very simple and intuitive way without needing to create ""plug-ins"".",1.0,0.9167,0.186,0.8612,1.0,1227,981,246,16138.85,0.0009093
+P020,Direct Factual,FastAPI,C0,"In FastAPI, you restrict a path parameter to a fixed set of allowed values by using Python's standard `Enum` class.
+
+Here is how you do it:
+
+1. Import ⁠`Enum` from the standard ⁠`enum` module.
+2. Create a class that inherits from both `str` and `Enum` (inheriting from `str` ensures FastAPI can serialize the value properly in OpenAPI/JSON).
+3. Define your path parameter using that Enum as its type.
+
+### Example Code:
+
+```python
+from enum import Enum
+from fastapi import FastAPI
+
+app = FastAPI()
+
+
+# 1. Define the allowed values using an Enum
+class ModelName(str, Enum):
+    alexnet = ""alexnet""
+    resnet = ""resnet""
+    lenet = ""lenet""
+
+
+# 2. Use the Enum as the type for the path parameter
+@app.get(""/models/{model_name}"")
+async def get_model(model_name: ModelName):
+    # You can compare it directly to the enum members
+    if model_name == ModelName.alexnet:
+        return {""model_name"": model_name, ""message"": ""Deep Learning FTW!""}
+
+    if model_name.value == ""lenet"":
+        return {""model_name"": model_name, ""message"": ""Classic CNN""}
+
+    return {""model_name"": model_name, ""message"": ""Residuals rule!""}
+```
+
+### Why this works:
+* **Validation:** If a user requests `/models/vgg16`, FastAPI will automatically reject the request with a `422 Unprocessable Entity` error because `vgg16` is not a valid member of the `ModelName` enum.
+* **Documentation:** FastAPI automatically includes these allowed values in the interactive API docs (`/docs` or `/redoc`), providing a dropdown menu for the user.",1.0,0.544,0.1688,0.7841,450,43,407,20172.29,0.0010304,"Based on the provided official documentation context, there is no information explaining how to restrict a path parameter to a fixed set of predefined allowed values.",0.0,0.5644,0.2353,0.1482,1.0,901,873,28,6860.16,0.0003319,"Based on the provided documentation context, there is no information explaining how to restrict a path parameter to a fixed set of predefined allowed values (such as using an Enum).",0.0,0.7137,0.2909,0.1864,1.0,1279,1246,33,2661.92,0.0004563
