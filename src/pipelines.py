@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Literal, Optional
@@ -16,16 +17,119 @@ from src.ingestion import KnowledgeBase, RetrievedChunk
 ConfigLevel = Literal["C0", "C1", "C2"]
 
 C0_SYSTEM_PROMPT = (
-    "You are a precise Computer Science technical assistant. "
-    "Answer the user's question clearly, accurately, and concisely."
+    "You are operating in LLM-only mode. You do not have access to the user's uploaded "
+    "documents or external knowledge base. Answer using your existing knowledge. "
+    "If the question requires information from an unavailable document, clearly state "
+    "that you cannot determine the answer from the available context. Do not invent "
+    "document-specific details."
 )
 
 RAG_SYSTEM_PROMPT = (
-    "You are a precise Computer Science technical assistant. "
-    "Answer the user's question using ONLY the provided official documentation context. "
-    "Cite specific syntax, parameters, commands, or constraints accurately when present. "
-    "If the provided context does not contain enough information to answer, clearly state that."
+    "You are a precise technical assistant. "
+    "Answer the user's question using ONLY the provided retrieved context. "
+    "Do NOT invent or extrapolate missing document details. "
+    "If the retrieved passages do not contain enough information to answer the question, "
+    "explicitly state that the uploaded document does not provide enough information. "
+    "Clearly distinguish facts directly stated in the passages (Direct Evidence) from any "
+    "reasonable synthesis across passages (Inference)."
 )
+
+
+@dataclass
+class EvidenceCheck:
+    sufficient: bool
+    max_similarity: float
+    term_coverage: float
+    reason: str
+
+
+STOPWORDS = {
+    "what", "which", "who", "when", "where", "why", "how", "is", "are", "was", "were",
+    "the", "a", "an", "in", "on", "at", "of", "for", "to", "by", "with", "and", "or",
+    "do", "does", "did", "can", "could", "would", "should", "explain", "define", "find",
+    "according", "described", "mentioned", "document", "documents", "pdf", "synopsis",
+}
+
+DEFINITION_CUES = (
+    "stands for", "is a ", "is an ", "refers to", "defined as", "definition",
+    "means ", "technique", "framework", "addresses this limitation", "provides a solution",
+)
+
+
+def assess_evidence_sufficiency(
+    query: str,
+    chunks: list[RetrievedChunk],
+    is_general_definition: bool = False,
+) -> EvidenceCheck:
+    """Lightweight post-retrieval check separating retrieval relevance from answer sufficiency."""
+    if not chunks:
+        return EvidenceCheck(False, 0.0, 0.0, "No passages retrieved from the knowledge base.")
+
+    max_sim = max(ch.similarity for ch in chunks)
+    q_tokens = [
+        t for t in re.findall(r"[a-z0-9_\-]+", query.lower())
+        if len(t) >= 2 and t not in STOPWORDS
+    ]
+    combined_text = " ".join(ch.text.lower() for ch in chunks)
+
+    if q_tokens:
+        matched = 0
+        for t in q_tokens:
+            stem = t.rstrip("s") if len(t) >= 5 else t
+            if t in combined_text or stem in combined_text:
+                matched += 1
+        coverage = matched / len(q_tokens)
+    else:
+        coverage = 1.0
+
+    if max_sim < 0.35 or coverage < 0.50:
+        return EvidenceCheck(
+            False,
+            round(max_sim, 4),
+            round(coverage, 4),
+            f"Insufficient overlap (top-1 cosine={max_sim:.3f}, query-term coverage={coverage:.0%}).",
+        )
+
+    if is_general_definition:
+        has_def_cue = any(cue in combined_text for cue in DEFINITION_CUES)
+        if not has_def_cue or max_sim < 0.45:
+            return EvidenceCheck(
+                False,
+                round(max_sim, 4),
+                round(coverage, 4),
+                "Topic terms appear in passages, but direct definitional evidence was not found.",
+            )
+
+    return EvidenceCheck(
+        True,
+        round(max_sim, 4),
+        round(coverage, 4),
+        f"Supporting terms found in retrieved passages (top-1 cosine={max_sim:.3f}, query-term coverage={coverage:.0%}).",
+    )
+
+
+def deduplicate_chunks(chunks: list[RetrievedChunk], jaccard_threshold: float = 0.72) -> list[RetrievedChunk]:
+    """Remove near-duplicate or heavily overlapping retrieved passages while keeping order."""
+    kept: list[RetrievedChunk] = []
+    kept_token_sets: list[set[str]] = []
+
+    for ch in chunks:
+        tokens = set(re.findall(r"[a-z0-9_]+", ch.text.lower()))
+        if not tokens:
+            continue
+        is_dup = False
+        for prev_tokens in kept_token_sets:
+            overlap = len(tokens & prev_tokens)
+            union = len(tokens | prev_tokens)
+            jaccard = overlap / union if union else 0.0
+            containment = overlap / min(len(tokens), len(prev_tokens))
+            if jaccard >= jaccard_threshold or containment >= 0.85:
+                is_dup = True
+                break
+        if not is_dup:
+            kept.append(ch)
+            kept_token_sets.append(tokens)
+    return kept
 
 
 @dataclass
@@ -140,46 +244,21 @@ class RAGPipelines:
             estimated_cost_usd=estimate_cost_usd(p_tok, c_tok),
         )
 
-    def run_c1(self, query: str, top_k: int = RAG_CFG.c1_top_k) -> RAGResponse:
-        """C1: Basic dense vector retrieval + LLM generation."""
+    def retrieve_c1(self, query: str, top_k: int = RAG_CFG.c1_top_k) -> tuple[list[RetrievedChunk], float]:
         _ = self.kb.embedder
-        t_start = time.perf_counter()
-
         t_ret = time.perf_counter()
-        chunks = self.kb.retrieve(query, top_k=top_k)
+        chunks = deduplicate_chunks(self.kb.retrieve(query, top_k=top_k))
         retrieval_ms = (time.perf_counter() - t_ret) * 1000.0
+        return chunks, retrieval_ms
 
-        context_str = format_context(chunks)
-        prompt = f"Official Documentation Context:\n{context_str}\n\nQuestion: {query}"
-        answer, p_tok, c_tok, t_tok, llm_ms = self._call_gemini(RAG_SYSTEM_PROMPT, prompt)
-        total_ms = (time.perf_counter() - t_start) * 1000.0
-
-        return RAGResponse(
-            config_level="C1",
-            query=query,
-            answer=answer,
-            retrieved_chunks=chunks,
-            retrieval_ms=retrieval_ms,
-            rerank_ms=0.0,
-            llm_ms=llm_ms,
-            total_ms=total_ms,
-            prompt_tokens=p_tok,
-            completion_tokens=c_tok,
-            total_tokens=t_tok,
-            estimated_cost_usd=estimate_cost_usd(p_tok, c_tok),
-        )
-
-    def run_c2(
+    def retrieve_c2(
         self,
         query: str,
         candidate_k: int = RAG_CFG.c2_candidate_k,
         top_n: int = RAG_CFG.c2_top_n,
-    ) -> RAGResponse:
-        """C2: Dense Top-K retrieval + Cross-Encoder reranking + LLM generation."""
+    ) -> tuple[list[RetrievedChunk], float, float]:
         _ = self.kb.embedder
         reranker = self.reranker
-        t_start = time.perf_counter()
-
         t_ret = time.perf_counter()
         candidates = self.kb.retrieve(query, top_k=candidate_k)
         retrieval_ms = (time.perf_counter() - t_ret) * 1000.0
@@ -190,21 +269,30 @@ class RAGPipelines:
             scores = reranker.predict(pairs)
             for ch, score in zip(candidates, scores):
                 ch.rerank_score = float(score)
-            reranked = sorted(candidates, key=lambda c: c.rerank_score or 0.0, reverse=True)[:top_n]
+            ranked = sorted(candidates, key=lambda c: c.rerank_score or 0.0, reverse=True)
+            reranked = deduplicate_chunks(ranked)[:top_n]
         else:
             reranked = []
         rerank_ms = (time.perf_counter() - t_rerank) * 1000.0
+        return reranked, retrieval_ms, rerank_ms
 
-        context_str = format_context(reranked)
-        prompt = f"Official Documentation Context:\n{context_str}\n\nQuestion: {query}"
+    def generate_from_chunks(
+        self,
+        config_level: ConfigLevel,
+        query: str,
+        chunks: list[RetrievedChunk],
+        retrieval_ms: float = 0.0,
+        rerank_ms: float = 0.0,
+    ) -> RAGResponse:
+        context_str = format_context(chunks)
+        prompt = f"Retrieved Document Context:\n{context_str}\n\nQuestion: {query}"
         answer, p_tok, c_tok, t_tok, llm_ms = self._call_gemini(RAG_SYSTEM_PROMPT, prompt)
-        total_ms = (time.perf_counter() - t_start) * 1000.0
-
+        total_ms = retrieval_ms + rerank_ms + llm_ms
         return RAGResponse(
-            config_level="C2",
+            config_level=config_level,
             query=query,
             answer=answer,
-            retrieved_chunks=reranked,
+            retrieved_chunks=chunks,
             retrieval_ms=retrieval_ms,
             rerank_ms=rerank_ms,
             llm_ms=llm_ms,
@@ -214,6 +302,21 @@ class RAGPipelines:
             total_tokens=t_tok,
             estimated_cost_usd=estimate_cost_usd(p_tok, c_tok),
         )
+
+    def run_c1(self, query: str, top_k: int = RAG_CFG.c1_top_k) -> RAGResponse:
+        """C1: Basic dense vector retrieval + LLM generation."""
+        chunks, retrieval_ms = self.retrieve_c1(query, top_k=top_k)
+        return self.generate_from_chunks("C1", query, chunks, retrieval_ms=retrieval_ms)
+
+    def run_c2(
+        self,
+        query: str,
+        candidate_k: int = RAG_CFG.c2_candidate_k,
+        top_n: int = RAG_CFG.c2_top_n,
+    ) -> RAGResponse:
+        """C2: Dense Top-K retrieval + Cross-Encoder reranking + LLM generation."""
+        reranked, retrieval_ms, rerank_ms = self.retrieve_c2(query, candidate_k=candidate_k, top_n=top_n)
+        return self.generate_from_chunks("C2", query, reranked, retrieval_ms=retrieval_ms, rerank_ms=rerank_ms)
 
     def run(self, config_level: ConfigLevel, query: str) -> RAGResponse:
         if config_level == "C0":

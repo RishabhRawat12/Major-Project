@@ -17,7 +17,7 @@ from sklearn.preprocessing import StandardScaler
 from xgboost import XGBClassifier
 
 from src.config import MODELS, PATHS, ensure_directories
-from src.features import extract_query_features
+from src.features import classify_query_type, extract_query_features
 from src.ingestion import KnowledgeBase
 from src.pipelines import ConfigLevel
 
@@ -31,6 +31,7 @@ class RouterPrediction:
     probabilities: dict[str, float]
     features: dict[str, float]
     source: str  # "trained_model" or "heuristic_fallback"
+    query_type: str = "General knowledge"
 
 
 def filter_trainable_rows(df: pd.DataFrame) -> pd.DataFrame:
@@ -211,23 +212,32 @@ class QueryRouter:
 
     def predict(self, query: str) -> RouterPrediction:
         feats = extract_query_features(query, kb=self.kb).to_dict()
+        q_type = classify_query_type(feats)
 
         if self.bundle is None:
-            # Transparent heuristic fallback ONLY when no trained router artifact exists yet
-            if feats["kb_top1_similarity"] < 0.35 and feats["connector_count"] == 0 and feats["code_or_flag_tokens"] == 0:
+            # Heuristic fallback distinguishing general definitions from document-specific queries
+            is_gen_def = int(feats.get("is_general_definition", 0)) == 1
+            has_doc_ref = int(feats.get("has_doc_reference", 0)) == 1
+            sim = float(feats.get("kb_top1_similarity", 0.0))
+
+            if is_gen_def and not has_doc_ref and feats["connector_count"] == 0 and sim < 0.72:
                 choice: ConfigLevel = "C0"
-                probs = {"C0": 0.70, "C1": 0.20, "C2": 0.10}
+                probs = {"C0": 0.0, "C1": 0.0, "C2": 0.0}
+            elif sim < 0.35 and not has_doc_ref and feats["connector_count"] == 0 and feats["code_or_flag_tokens"] == 0:
+                choice = "C0"
+                probs = {"C0": 0.0, "C1": 0.0, "C2": 0.0}
             elif feats["connector_count"] > 0 or feats["clause_count"] >= 2 or feats["ambiguity_marker_count"] > 0:
                 choice = "C2"
-                probs = {"C0": 0.10, "C1": 0.25, "C2": 0.65}
+                probs = {"C0": 0.0, "C1": 0.0, "C2": 0.0}
             else:
                 choice = "C1"
-                probs = {"C0": 0.15, "C1": 0.65, "C2": 0.20}
+                probs = {"C0": 0.0, "C1": 0.0, "C2": 0.0}
             return RouterPrediction(
                 selected_config=choice,
                 probabilities=probs,
                 features=feats,
                 source="heuristic_fallback",
+                query_type=q_type,
             )
 
         cols = self.bundle["feature_columns"]
@@ -253,4 +263,5 @@ class QueryRouter:
             probabilities=probs_dict,
             features=feats,
             source=f"trained_model ({self.bundle['model_name']})",
+            query_type=q_type,
         )

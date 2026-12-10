@@ -39,7 +39,8 @@ def clean_extracted_text(text: str) -> str:
     text = text.replace("¶", "")
     # Collapse leading/trailing spaces on lines to avoid multi-KB HTML indentation bloat
     lines = [line.strip() for line in text.splitlines()]
-    # Drop isolated navigation/UI crumbs
+    # Drop isolated navigation/UI crumbs and PDF page-number headers/footers (e.g. "11 | P a g e")
+    page_marker_re = re.compile(r"^(\d+\s*\|\s*p\s*a\s*g\s*e|page\s+\d+(\s+of\s+\d+)?|\d+)$", re.IGNORECASE)
     drop_exact = {
         "Table of Contents",
         "Navigation",
@@ -53,7 +54,10 @@ def clean_extracted_text(text: str) -> str:
         "Edit this page",
         "On this page",
     }
-    filtered = [line for line in lines if line.strip() not in drop_exact]
+    filtered = [
+        line for line in lines
+        if line.strip() not in drop_exact and not page_marker_re.match(line.strip())
+    ]
     cleaned = "\n".join(filtered)
     # Collapse 3+ consecutive newlines into 2
     cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
@@ -110,6 +114,8 @@ def fetch_official_docs(
             if not resp.encoding or resp.encoding.lower() == "iso-8859-1":
                 resp.encoding = "utf-8"
             cleaned = extract_html_main_text(resp.text, src.url)
+            if getattr(src, "max_chars", 0) and len(cleaned) > src.max_chars:
+                cleaned = cleaned[: src.max_chars].rsplit("\n", 1)[0].strip()
 
             if len(cleaned) < 200:
                 manifest.append({

@@ -54,6 +54,40 @@ AMBIGUITY_MARKERS = (
 
 QUESTION_WORDS = ("what", "which", "who", "when", "where", "why", "how")
 
+DOC_REFERENCE_MARKERS = (
+    "according to",
+    "synopsis",
+    "document",
+    "uploaded",
+    "pdf",
+    "txt",
+    "section",
+    "page ",
+    "chapter",
+    "figure",
+    "table",
+    "proposed",
+    "proposal",
+    "methodology",
+    "described in",
+    "mentioned in",
+    "stated in",
+    "in our ",
+    "our project",
+    "this project",
+    "in this ",
+    "in the ",
+    "across several",
+    "from the file",
+    "project title",
+    "objectives",
+)
+
+GENERAL_DEF_RE = re.compile(
+    r"^(what\s+is|what\s+are|what\s+does\s+\S+\s+stand\s+for|define|meaning\s+of|explain)\b",
+    re.IGNORECASE,
+)
+
 
 @dataclass
 class FeatureRow:
@@ -68,6 +102,8 @@ class FeatureRow:
     domain_term_count: int
     domain_term_density: float
     code_or_flag_tokens: int
+    is_general_definition: int
+    has_doc_reference: int
     kb_top1_similarity: float
     kb_top3_mean_similarity: float
     kb_top1_top3_gap: float
@@ -85,10 +121,29 @@ class FeatureRow:
             "domain_term_count": float(self.domain_term_count),
             "domain_term_density": float(self.domain_term_density),
             "code_or_flag_tokens": float(self.code_or_flag_tokens),
+            "is_general_definition": float(self.is_general_definition),
+            "has_doc_reference": float(self.has_doc_reference),
             "kb_top1_similarity": float(self.kb_top1_similarity),
             "kb_top3_mean_similarity": float(self.kb_top3_mean_similarity),
             "kb_top1_top3_gap": float(self.kb_top1_top3_gap),
         }
+
+
+def classify_query_type(features: dict[str, float]) -> str:
+    """Human-readable query intent label for routing transparency."""
+    is_def = int(features.get("is_general_definition", 0))
+    has_doc = int(features.get("has_doc_reference", 0))
+    connectors = int(features.get("connector_count", 0))
+    clauses = int(features.get("clause_count", 1))
+    ambiguity = int(features.get("ambiguity_marker_count", 0))
+
+    if connectors > 0 or clauses >= 2 or ambiguity > 0:
+        return "Multi-concept / synthesis"
+    if has_doc == 1:
+        return "Document-specific lookup"
+    if is_def == 1:
+        return "General definition"
+    return "General knowledge"
 
 
 def _compute_kb_vocab_overlap(tokens: list[str], kb: Optional[KnowledgeBase]) -> tuple[int, float]:
@@ -123,6 +178,8 @@ def extract_query_features(query: str, kb: Optional[KnowledgeBase] = None) -> Fe
     ambiguity_hits = sum(1 for marker in AMBIGUITY_MARKERS if marker in q_lower)
     domain_hits, domain_density = _compute_kb_vocab_overlap(tokens, kb)
     code_flags = len(re.findall(r"--[a-z0-9\-]+|`[^`]+`|[a-z]+_[a-z0-9_]+|[A-Z]{2,}", q_clean))
+    has_doc_ref = 1 if any(marker in q_clean.lower() for marker in DOC_REFERENCE_MARKERS) else 0
+    is_gen_def = 1 if (GENERAL_DEF_RE.match(q_clean) and has_doc_ref == 0 and word_count <= 8) else 0
 
     top1_sim = 0.0
     top3_mean = 0.0
@@ -147,6 +204,8 @@ def extract_query_features(query: str, kb: Optional[KnowledgeBase] = None) -> Fe
         domain_term_count=domain_hits,
         domain_term_density=domain_density,
         code_or_flag_tokens=code_flags,
+        is_general_definition=is_gen_def,
+        has_doc_reference=has_doc_ref,
         kb_top1_similarity=round(top1_sim, 4),
         kb_top3_mean_similarity=round(top3_mean, 4),
         kb_top1_top3_gap=round(gap, 4),

@@ -34,8 +34,8 @@ class ModelConfig:
 @dataclass(frozen=True)
 class RAGConfig:
     collection_name: str = "cs_official_docs"
-    chunk_size: int = 900          # ~180-220 tokens; fits nicely in MiniLM 256-512 token window
-    chunk_overlap: int = 120
+    chunk_size: int = 750          # ~160-190 tokens for tighter section-level retrieval
+    chunk_overlap: int = 150
     c1_top_k: int = 3
     c2_candidate_k: int = 15
     c2_top_n: int = 4
